@@ -8,6 +8,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import { registerServiceWorker } from './lib/registerServiceWorker.js';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,6 +21,12 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Registered before the first render rather than inside a component: the
+// worker is what makes the app installable and able to receive push, and
+// tying it to a component's lifecycle would mean it comes and goes with
+// whatever happens to be mounted.
+registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

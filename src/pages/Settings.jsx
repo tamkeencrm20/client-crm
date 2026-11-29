@@ -20,6 +20,7 @@ import {
   Select,
   cx,
 } from '../components/ui/index.jsx';
+import PushNotifications from '../components/settings/PushNotifications.jsx';
 import { LOCALES } from '../i18n/index.js';
 
 export default function Settings() {
@@ -33,6 +34,14 @@ export default function Settings() {
         <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{t('settings.title')}</h1>
         <p className="mt-1 text-sm text-slate-500">{t('settings.subtitle')}</p>
       </div>
+
+      {/*
+        First card on the page, above language and password. It is the one
+        setting that changes whether someone hears about a lead at all, and
+        burying it below two cosmetic options is how a team ends up with
+        notifications nobody turned on.
+      */}
+      <PushNotifications />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <LanguageCard />

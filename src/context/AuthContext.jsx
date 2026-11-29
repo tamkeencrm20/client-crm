@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import api, { readAuth, writeAuth, setAuthLostHandler } from '../lib/api.js';
 import { connectSocket, disconnectSocket } from '../lib/socket.js';
+import { refreshPushRegistration } from '../lib/push.js';
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,11 @@ export function AuthProvider({ children }) {
         setUser(data.data);
         writeAuth({ ...readAuth(), user: data.data });
         connectSocket(readAuth()?.accessToken);
+        // Firebase rotates push tokens on its own schedule, and a stale one
+        // is not rejected — it simply stops being delivered to, with nothing
+        // anywhere saying so. Re-registering on every session start costs one
+        // request and prevents a phone that goes quiet for weeks.
+        refreshPushRegistration();
       })
       .catch(() => {
         if (!cancelled) signOutLocal();
@@ -60,6 +66,10 @@ export function AuthProvider({ children }) {
     setUser(data.data.user);
     setExpired(false);
     connectSocket(data.data.accessToken);
+    // Re-registers this browser against the account that just signed in. It
+    // matters most on a shared machine: without it the device would keep
+    // notifying whoever signed in on it first.
+    refreshPushRegistration();
     return data.data.user;
   }, []);
 

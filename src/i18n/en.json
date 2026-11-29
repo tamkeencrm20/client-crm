@@ -2,7 +2,8 @@
   "app": {
     "name": "Tamkeen CRM",
     "fullName": "Tamkeen Training Center",
-    "tagline": "Customer Relationship Management"
+    "tagline": "Customer Relationship Management",
+    "comingSoon": "This section is being built"
   },
   "common": {
     "save": "Save",
@@ -65,7 +66,11 @@
     "confirmPassword": "Confirm password",
     "passwordsDontMatch": "Passwords do not match",
     "passwordChanged": "Password changed, please sign in again",
-    "sessionExpired": "Your session expired, please sign in again"
+    "sessionExpired": "Your session expired, please sign in again",
+    "badCredentials": "That email or password is not right",
+    "emailInvalid": "Enter a valid email address",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -367,7 +372,8 @@
     "notFoundHint": "The link you followed is not available",
     "forbidden": "You do not have access",
     "goHome": "Back to dashboard",
-    "loadFailed": "Could not load the data"
+    "loadFailed": "Could not load the data",
+    "network": "Could not reach the server. Check your connection and try again."
   },
   "platform": {
     "meta": "Meta",
@@ -484,5 +490,32 @@
       "lostReason": "Reason",
       "tags": "Tags"
     }
+  },
+  "push": {
+    "title": "Phone notifications",
+    "on": "On",
+    "off": "Off",
+    "intro": "Turn these on to be alerted the moment a lead arrives or a follow-up falls due, without opening the site.",
+    "enable": "Turn on notifications",
+    "enabled": "Notifications are on",
+    "enabledTitle": "Notifications are working",
+    "devicesRegistered": "{{count}} device(s) registered to your account",
+    "sendTest": "Send a test notification",
+    "testSent": "Sent — check your phone",
+    "testNoDevice": "No device registered yet. Turn notifications on first.",
+    "testHint": "Try it now. Finding out they were off because a real lead was missed is finding out too late.",
+    "denied": "Notifications are blocked in this browser",
+    "deniedHelp": "You blocked them earlier and the site cannot ask again. Allow notifications in your browser site settings, then reload.",
+    "deniedToast": "Permission denied. Change it in your browser settings.",
+    "unsupported": "This browser cannot show notifications",
+    "unsupportedHelp": "Try Chrome on Android or desktop, or Safari on iPhone once the app is installed.",
+    "notConfigured": "Notifications are not set up on the server",
+    "notConfiguredHelp": "The Firebase key has not been configured yet. Ask an administrator.",
+    "iosTitle": "On iPhone: install the app first",
+    "iosWhy": "Apple does not deliver notifications to a site opened in the browser. Once installed it behaves like any other app.",
+    "iosStep1": "Tap the Share button at the bottom of Safari",
+    "iosStep2": "Choose \"Add to Home Screen\"",
+    "iosStep3": "Open the app from its new icon, then turn notifications on here",
+    "iosSafariOnly": "Important: from Safari only — not Chrome, and not a link opened inside WhatsApp."
   }
 }
