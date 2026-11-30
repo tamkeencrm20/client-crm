@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +21,7 @@ import {
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { onForegroundPush } from '../../lib/push.js';
 import { ROLES } from '../../lib/constants.js';
 import { Avatar, Button, Switch, cx } from '../ui/index.jsx';
 import NotificationBell from './NotificationBell.jsx';
@@ -37,6 +39,32 @@ const NAV = [
   { to: '/settings', key: 'settings', Icon: Settings },
 ];
 
+/**
+ * Show the notifications that arrive while someone is using the app.
+ *
+ * Without this they are silently dropped: Firebase suppresses its own banner
+ * whenever the page has focus, expecting the app to present the message
+ * itself. A toast is the right form — the person is already looking at the
+ * screen, and a system notification over the top of the app they are using
+ * is worse than none.
+ */
+function useForegroundNotifications() {
+  const toast = useToast();
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const unsubscribe = onForegroundPush(({ title, body }) => {
+      toast.info([title, body].filter(Boolean).join(' — '));
+      // The bell in the top bar has to move too, or the badge disagrees with
+      // the toast the person has just read.
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+      qc.invalidateQueries({ queryKey: ['leads'] });
+    });
+
+    return unsubscribe;
+  }, [toast, qc]);
+}
+
 export default function AppShell() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -45,6 +73,8 @@ export default function AppShell() {
 
   // Navigating always closes the mobile drawer.
   useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  useForegroundNotifications();
 
   const items = NAV.filter((item) => !item.roles || item.roles.includes(user.role));
 

@@ -175,7 +175,12 @@
     "late": "No update in {{minutes}} minutes",
     "lateShort": "Late",
     "needsAttention": "Needs attention",
-    "attentionThreshold": "An agent is flagged when {{count}} or more leads are waiting on them."
+    "attentionThreshold": "An agent is flagged when {{count}} or more leads are waiting on them.",
+    "today": "Today",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "fromDate": "From",
+    "toDate": "To"
   },
   "leads": {
     "title": "Leads",
@@ -509,7 +514,8 @@
     "testServerNotReady": "The server is not set up to send notifications yet — this is not your device. Check the Firebase credential on the server.",
     "testFailed": "Sending failed for {{count}} device(s). The registration may have expired — enable it again.",
     "serverNotReady": "Notifications are not configured on the server",
-    "serverNotReadyHelp": "The Firebase credential is missing or unreadable on the server, so nothing will arrive however this page is set. Tell whoever runs the system."
+    "serverNotReadyHelp": "The Firebase credential is missing or unreadable on the server, so nothing will arrive however this page is set. Tell whoever runs the system.",
+    "testSentCount": "Sent to {{count}} device(s). If nothing appears on the lock screen the app is open in front of you — it shows as an in-app alert instead."
   },
   "campaigns": {
     "title": "Campaign analytics",

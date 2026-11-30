@@ -51,7 +51,9 @@ export default function PushNotifications() {
     mutationFn: async () => (await api.post('/devices/test')).data.data,
     onSuccess: (result) => {
       if (result.sent > 0) {
-        toast.success(t('push.testSent'));
+        // The count matters: someone with a phone and a laptop registered
+        // should see 2, and seeing 1 tells them which one to go and fix.
+        toast.success(t('push.testSentCount', { count: result.sent }));
         return;
       }
       // `skipped` means the server never tried: no Firebase credential, or

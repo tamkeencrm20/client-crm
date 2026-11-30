@@ -31,12 +31,13 @@ import {
   Select,
   cx,
 } from '../components/ui/index.jsx';
+import DateRange from '../components/ui/DateRange.jsx';
 
-const RANGES = [
-  { value: 7, key: 'range7' },
-  { value: 30, key: 'range30' },
-  { value: 90, key: 'range90' },
-];
+/** Last thirty days, the period most questions are asked about. */
+const defaultRange = () => ({
+  from: dayjs().subtract(29, 'day').format('YYYY-MM-DD'),
+  to: dayjs().format('YYYY-MM-DD'),
+});
 
 /**
  * Campaign analytics, for whoever is spending the money.
@@ -56,7 +57,7 @@ export default function Campaigns() {
   const { locale } = useLocale();
   const [query, setQuery] = useSearchParams();
 
-  const [days, setDays] = useState(30);
+  const [range, setRange] = useState(defaultRange);
   const [branch, setBranch] = useState('');
 
   const { data: branches } = useBranches();
@@ -66,8 +67,8 @@ export default function Campaigns() {
   const network = query.get('network') ?? undefined;
 
   const params = {
-    from: dayjs().subtract(days - 1, 'day').startOf('day').toISOString(),
-    to: dayjs().endOf('day').toISOString(),
+    from: dayjs(range.from).startOf('day').toISOString(),
+    to: dayjs(range.to).endOf('day').toISOString(),
     ...(admin && branch ? { branch } : {}),
   };
 
@@ -109,13 +110,7 @@ export default function Campaigns() {
               ))}
             </Select>
           )}
-          <Select value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-auto min-w-[9rem]">
-            {RANGES.map((r) => (
-              <option key={r.value} value={r.value}>
-                {t(`dashboard.${r.key}`)}
-              </option>
-            ))}
-          </Select>
+          <DateRange value={range} onChange={setRange} className="w-full min-w-[14rem] sm:w-auto" />
         </div>
       </div>
 
