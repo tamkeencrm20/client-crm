@@ -70,10 +70,14 @@ if (firebaseConfig.projectId && firebaseConfig.messagingSenderId) {
 
   onBackgroundMessage(messaging, (payload) => {
     const data = payload.data ?? {};
+    // The text travels in `data`, not in a `notification` block: that is what
+    // keeps the Firebase worker from drawing its own copy alongside this one.
+    // The fallback title matters on iOS, where a push that shows nothing can
+    // cost the site its subscription.
     const notification = payload.notification ?? {};
 
-    sw.registration.showNotification(notification.title || 'تمكين CRM', {
-      body: notification.body || '',
+    sw.registration.showNotification(data.title || notification.title || 'تمكين CRM', {
+      body: data.body || notification.body || '',
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       dir: 'rtl',

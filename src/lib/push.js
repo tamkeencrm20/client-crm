@@ -187,9 +187,12 @@ export function onForegroundPush(handler) {
   if (!pushConfigured || !('serviceWorker' in navigator)) return () => {};
   try {
     return onMessage(getMessaging(app()), (payload) => {
+      // Sent data-only, so the text is in `data`. The notification block is
+      // still read as a fallback, in case a message is ever sent the other
+      // way — from the Firebase console, for instance.
       const message = {
-        title: payload?.notification?.title ?? '',
-        body: payload?.notification?.body ?? '',
+        title: payload?.data?.title ?? payload?.notification?.title ?? '',
+        body: payload?.data?.body ?? payload?.notification?.body ?? '',
         link: payload?.data?.link ?? '/',
         leadId: payload?.data?.leadId ?? '',
         sentAt: payload?.data?.sentAt ?? '',
