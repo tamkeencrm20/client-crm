@@ -187,14 +187,53 @@ export function onForegroundPush(handler) {
   if (!pushConfigured || !('serviceWorker' in navigator)) return () => {};
   try {
     return onMessage(getMessaging(app()), (payload) => {
-      handler({
+      const message = {
         title: payload?.notification?.title ?? '',
         body: payload?.notification?.body ?? '',
         link: payload?.data?.link ?? '/',
         leadId: payload?.data?.leadId ?? '',
-      });
+        sentAt: payload?.data?.sentAt ?? '',
+      };
+
+      // Firebase calls this instead of drawing anything whenever the page
+      // counts as foreground — which includes a tab left open behind another
+      // window, or the app minimised on a phone. In those cases the person is
+      // not looking at our toast either, so draw the real thing.
+      if (document.visibilityState !== 'visible') {
+        showLocalNotification(message);
+        return;
+      }
+
+      handler(message);
     });
   } catch {
     return () => {};
+  }
+}
+
+/**
+ * Draw a notification ourselves, from the page.
+ *
+ * Used when a message arrives for a tab that is open but not on screen.
+ * Goes through the service worker registration rather than `new
+ * Notification()`, which Chrome refuses on mobile and which cannot carry a
+ * click target.
+ */
+async function showLocalNotification({ title, body, link, leadId, sentAt }) {
+  try {
+    if (Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title || 'تمكين CRM', {
+      body: body || '',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      tag: leadId ? `lead:${leadId}` : `msg:${sentAt || Date.now()}`,
+      renotify: true,
+      data: { link: link || '/', leadId: leadId || '' },
+    });
+  } catch {
+    // A notification we could not draw is not worth breaking the page over.
   }
 }

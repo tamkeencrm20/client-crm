@@ -51,7 +51,8 @@
     "confirmDelete": "هل أنت متأكد؟",
     "select": "اختر…",
     "seconds": "ثانية",
-    "viewAll": "عرض الكل"
+    "viewAll": "عرض الكل",
+    "more": "المزيد"
   },
   "auth": {
     "signIn": "تسجيل الدخول",

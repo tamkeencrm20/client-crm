@@ -51,7 +51,8 @@
     "confirmDelete": "Are you sure?",
     "select": "Select…",
     "seconds": "seconds",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "more": "More"
   },
   "auth": {
     "signIn": "Sign in",

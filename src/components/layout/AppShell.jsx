@@ -22,6 +22,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { onForegroundPush } from '../../lib/push.js';
+import BottomNav from './BottomNav.jsx';
 import { ROLES } from '../../lib/constants.js';
 import { Avatar, Button, Switch, cx } from '../ui/index.jsx';
 import NotificationBell from './NotificationBell.jsx';
@@ -105,10 +106,15 @@ export default function AppShell() {
 
       <div className="lg:ms-64">
         <Topbar onMenu={() => setMobileOpen(true)} />
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* The bottom bar is fixed, so the last card on a page would sit
+            underneath it without this. The padding is the bar plus the
+            phone's own home indicator. */}
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-8 lg:pb-6">
           <Outlet />
         </main>
       </div>
+
+      <BottomNav items={items} onMore={() => setMobileOpen(true)} />
     </div>
   );
 }

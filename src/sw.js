@@ -81,8 +81,13 @@ if (firebaseConfig.projectId && firebaseConfig.messagingSenderId) {
       // One notification per lead, replaced rather than stacked. Five
       // reminders about the same customer on a lock screen teach people to
       // swipe the whole app away.
-      tag: data.leadId ? `lead:${data.leadId}` : 'tamkeen',
-      renotify: Boolean(data.leadId),
+      //
+      // Everything that is not about a lead gets a tag of its own. They used
+      // to share the single tag 'tamkeen' with renotify off, which meant the
+      // second one quietly replaced the first and made no sound — so a second
+      // test notification looked exactly like one that never arrived.
+      tag: data.leadId ? `lead:${data.leadId}` : `msg:${data.sentAt || Date.now()}`,
+      renotify: true,
       data: { link: data.link || '/', leadId: data.leadId || '' },
     });
   });
