@@ -18,12 +18,17 @@ const BLANK = {
   branch: '',
   course: '',
   source: 'walk_in',
+  campaignName: '',
   note: '',
   autoAssign: true,
 };
 
+/** Sources that belong to an ad network, and so can name a campaign. */
+const AD_SOURCES = ['meta_facebook', 'meta_instagram', 'tiktok', 'snapchat'];
+
 /**
- * Manual lead entry — walk-ins, phone enquiries, referrals.
+ * Manual lead entry — walk-ins, phone enquiries, referrals, and ad enquiries
+ * that arrived by another route than the webhook.
  *
  * An agent's own branch is fixed and the lead stays with them, which mirrors
  * what the server does; leaders and admins pick the branch and can hand the
@@ -101,6 +106,9 @@ export default function LeadFormModal({ open, onClose, onCreated }) {
     if (form.email.trim()) payload.email = form.email.trim();
     if (form.course.trim()) payload.courseRaw = form.course.trim();
     if (form.note.trim()) payload.note = form.note.trim();
+    if (AD_SOURCES.includes(form.source) && form.campaignName.trim()) {
+      payload.campaignName = form.campaignName.trim();
+    }
 
     create.mutate(payload);
   };
@@ -161,13 +169,28 @@ export default function LeadFormModal({ open, onClose, onCreated }) {
 
           <Field label={t('leads.source')} className="sm:col-span-2">
             <Select value={form.source} onChange={(e) => set('source', e.target.value)}>
-              {LEAD_SOURCES.filter((s) => !s.startsWith('meta_') && s !== 'import').map((s) => (
+              {/* Facebook and Instagram are offered here as well as arriving
+                  by webhook: a customer who messages the page directly, or an
+                  ad enquiry someone writes down from a phone call, is a Meta
+                  lead and should be counted as one. Only "import" is left
+                  out, because that source belongs to the CSV path and
+                  choosing it by hand would misreport where the lead came
+                  from. */}
+              {LEAD_SOURCES.filter((s) => s !== 'import').map((s) => (
                 <option key={s} value={s}>
                   {t(`source.${s}`)}
                 </option>
               ))}
             </Select>
           </Field>
+
+          {/* Only for an ad source: asking a walk-in which campaign they
+              came from is a question with no answer. */}
+          {AD_SOURCES.includes(form.source) && (
+            <Field label={t('campaigns.campaign')} hint={t('common.optional')} className="sm:col-span-2">
+              <Input value={form.campaignName} onChange={(e) => set('campaignName', e.target.value)} />
+            </Field>
+          )}
 
           <Field label={t('leads.note')} hint={t('common.optional')} className="sm:col-span-2">
             <Textarea value={form.note} onChange={(e) => set('note', e.target.value)} rows={3} />
