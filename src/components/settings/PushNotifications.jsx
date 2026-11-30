@@ -26,6 +26,9 @@ export default function PushNotifications() {
 
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Kept so the person can tell us what actually went wrong, instead of
+  // "the button does nothing".
+  const [failure, setFailure] = useState(null);
 
   const refreshState = useCallback(async () => setState(await pushState()), []);
 
@@ -47,7 +50,15 @@ export default function PushNotifications() {
   const sendTest = useMutation({
     mutationFn: async () => (await api.post('/devices/test')).data.data,
     onSuccess: (result) => {
-      if (result.sent > 0) toast.success(t('push.testSent'));
+      if (result.sent > 0) {
+        toast.success(t('push.testSent'));
+        return;
+      }
+      // `skipped` means the server never tried: no Firebase credential, or
+      // one it cannot read. Telling the person to enable notifications would
+      // send them to fix a phone that is not broken.
+      if (result.skipped) toast.error(t('push.testServerNotReady'));
+      else if (result.failed > 0) toast.error(t('push.testFailed', { count: result.failed }));
       else toast.error(t('push.testNoDevice'));
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -55,14 +66,22 @@ export default function PushNotifications() {
 
   const enable = async () => {
     setBusy(true);
+    setFailure(null);
     try {
       const result = await enablePush();
       setState(result.state);
+
       if (result.state === PushState.ENABLED) {
         toast.success(t('push.enabled'));
         qc.invalidateQueries({ queryKey: ['devices', 'me'] });
       } else if (result.state === PushState.DENIED) {
         toast.error(t('push.deniedToast'));
+      } else if (result.state === PushState.NOT_REGISTERED) {
+        // The failure that used to be silent. The hint names the likely
+        // cause; the raw message is shown underneath because it is the only
+        // thing that lets someone else diagnose it from a screenshot.
+        setFailure({ reason: result.reason, hint: result.hint });
+        toast.error(t('push.registerFailed'));
       }
     } finally {
       setBusy(false);
@@ -71,12 +90,21 @@ export default function PushNotifications() {
 
   const activeCount = registration?.activeCount ?? 0;
 
+  // Permission alone is not "on". Until the token is stored against the
+  // account the server has nothing to send to, which is exactly the state
+  // that produced "notifications are on" and "no registered device" at the
+  // same time. `registration` being undefined means the check is still in
+  // flight, so the screen waits rather than accusing.
+  const registered = registration === undefined || activeCount > 0;
+  const effectiveState =
+    state === PushState.ENABLED && !registered ? PushState.NOT_REGISTERED : state;
+
   return (
     <Card>
       <CardHeader
         title={t('push.title')}
         action={
-          state === PushState.ENABLED && activeCount > 0 ? (
+          effectiveState === PushState.ENABLED ? (
             <Badge className="bg-emerald-100 text-emerald-700 ring-emerald-200" dot="bg-emerald-500">
               {t('push.on')}
             </Badge>
@@ -91,34 +119,61 @@ export default function PushNotifications() {
       <div className="space-y-4 p-5">
         <p className="text-sm text-slate-600">{t('push.intro')}</p>
 
-        {state === PushState.NOT_CONFIGURED && (
+        {/* The server's half. A person can do everything right on their phone
+            and still receive nothing, and until this said so the only symptom
+            was a test that failed for no stated reason. */}
+        {registration && !registration.pushConfigured && (
+          <Notice tone="amber" Icon={AlertTriangle} title={t('push.serverNotReady')}>
+            {t('push.serverNotReadyHelp')}
+          </Notice>
+        )}
+
+        {effectiveState === PushState.NOT_CONFIGURED && (
           <Notice tone="amber" Icon={AlertTriangle} title={t('push.notConfigured')}>
             {t('push.notConfiguredHelp')}
           </Notice>
         )}
 
-        {state === PushState.NEEDS_INSTALL && <IosInstallGuide />}
+        {effectiveState === PushState.NEEDS_INSTALL && <IosInstallGuide />}
 
-        {state === PushState.UNSUPPORTED && (
+        {effectiveState === PushState.UNSUPPORTED && (
           <Notice tone="amber" Icon={AlertTriangle} title={t('push.unsupported')}>
             {t('push.unsupportedHelp')}
           </Notice>
         )}
 
-        {state === PushState.DENIED && (
+        {effectiveState === PushState.DENIED && (
           <Notice tone="rose" Icon={BellOff} title={t('push.denied')}>
             {t('push.deniedHelp')}
           </Notice>
         )}
 
-        {state === PushState.PROMPTABLE && (
+        {effectiveState === PushState.PROMPTABLE && (
           <Button onClick={enable} loading={busy}>
             <Bell className="h-4 w-4" />
             {t('push.enable')}
           </Button>
         )}
 
-        {state === PushState.ENABLED && (
+        {effectiveState === PushState.NOT_REGISTERED && (
+          <div className="space-y-3">
+            <Notice tone="amber" Icon={AlertTriangle} title={t('push.notRegistered')}>
+              <p>{t('push.notRegisteredHelp')}</p>
+              {failure?.hint && <p className="mt-1 font-semibold">{t(`push.hint_${failure.hint}`)}</p>}
+              {failure?.reason && (
+                <p dir="ltr" className="mt-2 break-all rounded-lg bg-white/60 p-2 text-start font-mono text-[11px] text-slate-600">
+                  {failure.reason}
+                </p>
+              )}
+            </Notice>
+            <Button onClick={enable} loading={busy}>
+              <Bell className="h-4 w-4" />
+              {t('push.retry')}
+            </Button>
+          </div>
+        )}
+
+        {effectiveState === PushState.ENABLED && (
           <div className="space-y-3">
             <Notice tone="emerald" Icon={Check} title={t('push.enabledTitle')}>
               {t('push.devicesRegistered', { count: activeCount })}

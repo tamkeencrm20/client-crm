@@ -26,6 +26,15 @@ export const PushState = {
   NEEDS_INSTALL: 'needs_install',
   DENIED: 'denied',
   PROMPTABLE: 'promptable',
+  /**
+   * Permission granted, but this browser's token never reached the server.
+   *
+   * Its own state because it is the one failure that used to masquerade as
+   * success: the person taps Allow, the browser says granted, and the token
+   * step fails quietly afterwards. Calling that "enabled" is how someone
+   * ends up believing they are covered while nothing can reach them.
+   */
+  NOT_REGISTERED: 'not_registered',
   ENABLED: 'enabled',
   NOT_CONFIGURED: 'not_configured',
 };
@@ -70,6 +79,25 @@ export async function pushState() {
 }
 
 /**
+ * Why getToken refused, in words the person can act on.
+ *
+ * Firebase's own messages name internals — "applicationServerKey is not
+ * valid", "no active Service Worker" — which tell the reader nothing about
+ * what to do. These say what is wrong with *their* setup; anything
+ * unrecognised is passed through rather than swallowed, because a message we
+ * did not anticipate is still better than silence.
+ */
+export function explainPushFailure(message = '') {
+  const m = String(message);
+  if (/applicationServerKey|vapid/i.test(m)) return 'vapid';
+  if (/service.?worker/i.test(m)) return 'worker';
+  if (/permission/i.test(m)) return 'permission';
+  if (/network|fetch|failed to fetch/i.test(m)) return 'network';
+  if (/unsupported|not supported/i.test(m)) return 'unsupported';
+  return null;
+}
+
+/**
  * The app's one service worker, already registered at startup.
  *
  * push.js used to register its own. It must not: a second registration at
@@ -111,12 +139,16 @@ export async function enablePush() {
       serviceWorkerRegistration: reg,
     });
 
-    if (!token) return { state: PushState.UNSUPPORTED, reason: 'no-token' };
+    if (!token) return { state: PushState.NOT_REGISTERED, reason: 'no-token' };
 
     await api.post('/devices', { token, platform: 'web' });
     return { state: PushState.ENABLED, token };
   } catch (err) {
-    return { state: PushState.UNSUPPORTED, reason: err?.message ?? 'unknown' };
+    // NOT_REGISTERED, not UNSUPPORTED: permission was granted, so the
+    // browser plainly supports this and trying again is worth offering.
+    // Calling it unsupported hid a retryable failure behind a dead end.
+    const reason = err?.response?.data?.error?.message ?? err?.message ?? 'unknown';
+    return { state: PushState.NOT_REGISTERED, reason, hint: explainPushFailure(reason) };
   }
 }
 

@@ -496,7 +496,20 @@
     "iosStep1": "Tap the Share button at the bottom of Safari",
     "iosStep2": "Choose \"Add to Home Screen\"",
     "iosStep3": "Open the app from its new icon, then turn notifications on here",
-    "iosSafariOnly": "Important: from Safari only — not Chrome, and not a link opened inside WhatsApp."
+    "iosSafariOnly": "Important: from Safari only — not Chrome, and not a link opened inside WhatsApp.",
+    "notRegistered": "Permission granted, but this device is not registered",
+    "notRegisteredHelp": "You allowed notifications, but this device’s token never reached the server, so there is nothing to send to. Try again.",
+    "retry": "Try again",
+    "registerFailed": "This device could not be registered",
+    "hint_vapid": "The notification key (VAPID) does not match the Firebase project.",
+    "hint_worker": "The service worker is not active yet — reload the page and try again.",
+    "hint_permission": "Permission is not actually granted in the browser settings.",
+    "hint_network": "Firebase could not be reached — check the connection.",
+    "hint_unsupported": "This browser does not support web push.",
+    "testServerNotReady": "The server is not set up to send notifications yet — this is not your device. Check the Firebase credential on the server.",
+    "testFailed": "Sending failed for {{count}} device(s). The registration may have expired — enable it again.",
+    "serverNotReady": "Notifications are not configured on the server",
+    "serverNotReadyHelp": "The Firebase credential is missing or unreadable on the server, so nothing will arrive however this page is set. Tell whoever runs the system."
   },
   "campaigns": {
     "title": "Campaign analytics",

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import api, { readAuth, writeAuth, setAuthLostHandler } from '../lib/api.js';
 import { connectSocket, disconnectSocket } from '../lib/socket.js';
 import { refreshPushRegistration } from '../lib/push.js';
@@ -6,6 +7,7 @@ import { refreshPushRegistration } from '../lib/push.js';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(() => readAuth()?.user ?? null);
   // Blocks the first render until the stored token has been checked against
   // the server, so a page refresh does not flash the login screen.
@@ -16,7 +18,12 @@ export function AuthProvider({ children }) {
     writeAuth(null);
     disconnectSocket();
     setUser(null);
-  }, []);
+    // Everything cached was fetched as the person who just left. None of the
+    // query keys mention the account, so without this the next person to sign
+    // in on this machine is served their predecessor's leads out of memory
+    // until each screen happens to refetch.
+    queryClient.clear();
+  }, [queryClient]);
 
   // The api interceptor calls this when a refresh attempt fails for good.
   useEffect(() => {
@@ -62,6 +69,10 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    // Again here, not only on sign-out: a session can end without anyone
+    // pressing the button — an expired refresh token, a closed laptop — and
+    // the next sign-in has to start from an empty cache either way.
+    queryClient.clear();
     writeAuth(data.data);
     setUser(data.data.user);
     setExpired(false);
@@ -71,7 +82,7 @@ export function AuthProvider({ children }) {
     // notifying whoever signed in on it first.
     refreshPushRegistration();
     return data.data.user;
-  }, []);
+  }, [queryClient]);
 
   const logout = useCallback(async () => {
     const refreshToken = readAuth()?.refreshToken;
