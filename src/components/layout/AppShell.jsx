@@ -3,10 +3,10 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
+  Megaphone,
   ListChecks,
   Users2,
   Building2,
-  GraduationCap,
   UserCircle2,
   Settings,
   Radio as RadioIcon,
@@ -30,10 +30,10 @@ const NAV = [
   { to: '/', key: 'dashboard', Icon: LayoutDashboard, end: true },
   { to: '/queue', key: 'myQueue', Icon: ListChecks, roles: [ROLES.AGENT, ROLES.TEAM_LEADER] },
   { to: '/leads', key: 'leads', Icon: Users2 },
+  { to: '/campaigns', key: 'campaigns', Icon: Megaphone, roles: [ROLES.MEDIA_BUYER, ROLES.TEAM_LEADER, ROLES.ADMIN] },
   { to: '/platforms', key: 'platforms', Icon: RadioIcon, roles: [ROLES.MEDIA_BUYER, ROLES.ADMIN] },
-  { to: '/team', key: 'team', Icon: UserCircle2, roles: [ROLES.TEAM_LEADER, ROLES.ADMIN] },
+  { to: '/team', key: 'team', Icon: UserCircle2, roles: [ROLES.TEAM_LEADER, ROLES.MEDIA_BUYER, ROLES.ADMIN] },
   { to: '/branches', key: 'branches', Icon: Building2, roles: [ROLES.ADMIN] },
-  { to: '/courses', key: 'courses', Icon: GraduationCap },
   { to: '/settings', key: 'settings', Icon: Settings },
 ];
 

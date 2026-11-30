@@ -6,7 +6,7 @@ import api, { errorMessage } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useBranches, useCourses } from '../../hooks/useReferenceData.js';
+import { useBranches } from '../../hooks/useReferenceData.js';
 import { isAdmin, isLeader, LEAD_SOURCES, ROLES } from '../../lib/constants.js';
 import { bilingual } from '../../lib/format.js';
 import { Button, Field, Input, Modal, Select, Textarea, Switch } from '../ui/index.jsx';
@@ -45,7 +45,6 @@ export default function LeadFormModal({ open, onClose, onCreated }) {
   const [errors, setErrors] = useState({});
 
   const { data: branches } = useBranches();
-  const { data: courses } = useCourses(form.branch ? { branch: form.branch } : {});
 
   useEffect(() => {
     if (open) {
@@ -100,7 +99,7 @@ export default function LeadFormModal({ open, onClose, onCreated }) {
       autoAssign: leader ? form.autoAssign : false,
     };
     if (form.email.trim()) payload.email = form.email.trim();
-    if (form.course) payload.course = form.course;
+    if (form.course.trim()) payload.courseRaw = form.course.trim();
     if (form.note.trim()) payload.note = form.note.trim();
 
     create.mutate(payload);
@@ -157,14 +156,7 @@ export default function LeadFormModal({ open, onClose, onCreated }) {
           </Field>
 
           <Field label={t('leads.course')} hint={t('common.optional')}>
-            <Select value={form.course} onChange={(e) => set('course', e.target.value)}>
-              <option value="">{t('common.select')}</option>
-              {(courses ?? []).map((c) => (
-                <option key={c._id} value={c._id}>
-                  {bilingual(c.name, locale)}
-                </option>
-              ))}
-            </Select>
+            <Input value={form.course} onChange={(e) => set('course', e.target.value)} />
           </Field>
 
           <Field label={t('leads.source')} className="sm:col-span-2">

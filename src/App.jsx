@@ -11,9 +11,9 @@ import Leads from './pages/Leads.jsx';
 import LeadDetail from './pages/LeadDetail.jsx';
 import Team from './pages/Team.jsx';
 import Branches from './pages/Branches.jsx';
-import Courses from './pages/Courses.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Settings from './pages/Settings.jsx';
+import Campaigns from './pages/Campaigns.jsx';
 import Platforms from './pages/Platforms.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -62,6 +62,14 @@ export default function App() {
         <Route path="leads" element={<Leads />} />
         <Route path="leads/:id" element={<LeadDetail />} />
         <Route
+          path="campaigns"
+          element={
+            <Protected minRole="media_buyer">
+              <Campaigns />
+            </Protected>
+          }
+        />
+        <Route
           path="platforms"
           element={
             <Protected roles={['media_buyer', 'admin']}>
@@ -72,7 +80,7 @@ export default function App() {
         <Route
           path="team"
           element={
-            <Protected minRole="team_leader">
+            <Protected minRole="media_buyer">
               <Team />
             </Protected>
           }
@@ -85,7 +93,6 @@ export default function App() {
             </Protected>
           }
         />
-        <Route path="courses" element={<Courses />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

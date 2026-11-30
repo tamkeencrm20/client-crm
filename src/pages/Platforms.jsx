@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { BarChart, Bar, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, Check, Copy, Link2, Radio, Send, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Link2, Radio, X } from 'lucide-react';
 import api, { API_ORIGIN, errorMessage } from '../lib/api.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -285,7 +284,6 @@ function PlatformPanel({ platform, status }) {
       </div>
 
       <SyncLead platform={platform} />
-      <SimulateLead platform={platform} />
     </div>
   );
 }
@@ -407,71 +405,3 @@ function SyncLead({ platform }) {
   );
 }
 
-/** Pushes a lead through the real intake path so distribution can be shown working. */
-function SimulateLead({ platform }) {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const [form, setForm] = useState({ fullName: '', phone: '', branch: '', course: '', campaignName: '' });
-
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-
-  const mutate = useMutation({
-    mutationFn: () => {
-      const payload = { fullName: form.fullName.trim(), phone: form.phone.trim() };
-      if (form.branch.trim()) payload.branch = form.branch.trim();
-      if (form.course.trim()) payload.course = form.course.trim();
-      if (form.campaignName.trim()) payload.campaignName = form.campaignName.trim();
-      return api.post(`/${platform}/simulate-lead`, payload);
-    },
-    onSuccess: ({ data }) => {
-      const { assignedTo, leadId } = data.data;
-      toast.success(assignedTo ? t('platform.simulated', { agent: assignedTo }) : t('platform.simulatedUnassigned'));
-      setForm({ fullName: '', phone: '', branch: '', course: '', campaignName: '' });
-      qc.invalidateQueries({ queryKey: ['leads'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
-      qc.invalidateQueries({ queryKey: ['platform'] });
-      if (leadId) navigate(`/leads/${leadId}`);
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
-
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-      <p className="text-sm font-bold text-slate-800">{t('platform.simulate')}</p>
-      <p className="mb-3 mt-0.5 text-xs text-slate-500">{t('platform.simulateHint')}</p>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          mutate.mutate();
-        }}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <Field label={t('leads.fullName')} required>
-          <Input value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
-        </Field>
-        <Field label={t('leads.phone')} required>
-          <Input dir="ltr" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0501234567" className="text-start" />
-        </Field>
-        <Field label={t('leads.branch')} hint="عجمان / dubai">
-          <Input value={form.branch} onChange={(e) => set('branch', e.target.value)} />
-        </Field>
-        <Field label={t('leads.course')} hint="KPI">
-          <Input value={form.course} onChange={(e) => set('course', e.target.value)} />
-        </Field>
-        <Field label={t('platform.campaignName')} hint={t('common.optional')}>
-          <Input value={form.campaignName} onChange={(e) => set('campaignName', e.target.value)} />
-        </Field>
-
-        <div className="flex items-end">
-          <Button type="submit" variant="accent" loading={mutate.isPending} disabled={!form.fullName.trim() || !form.phone.trim()} className="w-full">
-            <Send className="h-4 w-4" />
-            {t('platform.simulate')}
-          </Button>
-        </div>
-      </form>
-    </div>
-  );
-}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Plus, Search, SlidersHorizontal, Shuffle, Upload, X, Users2 } from 'lucide-react';
@@ -6,7 +7,7 @@ import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { useBranches, useCourses } from '../hooks/useReferenceData.js';
+import { useBranches } from '../hooks/useReferenceData.js';
 import { useLiveUpdates } from '../hooks/useLiveUpdates.js';
 import { canEditLeads, canImportLeads, isAdmin, isLeader, LEAD_SOURCES, PIPELINE_ORDER, ROLES } from '../lib/constants.js';
 import { bilingual } from '../lib/format.js';
@@ -39,6 +40,9 @@ const EMPTY_FILTERS = {
   // Both are hidden from the normal view, which is right until the person
   // looking is the one who sent the test and cannot find it anywhere.
   quality: '',
+  // Only two useful values, so a toggle rather than a free date: '' and
+  // 'true'. The dashboard's overdue tile links straight to the second.
+  followUpDue: '',
   sort: 'newest',
 };
 
@@ -49,11 +53,32 @@ export default function Leads() {
   const toast = useToast();
   const qc = useQueryClient();
 
-  const [search, setSearch] = useState('');
-  const [debounced, setDebounced] = useState('');
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  // The dashboard links here with the filter already chosen — "the 7 nobody
+  // has called" has to arrive showing those 7, not the whole list with a hint
+  // about where to click next. The URL is read once per navigation and then
+  // the local state takes over, so using the filter panel afterwards does not
+  // fight whatever the link said.
+  const [query, setQuery] = useSearchParams();
+  const fromUrl = useMemo(() => {
+    const next = { ...EMPTY_FILTERS };
+    let any = false;
+    for (const key of Object.keys(EMPTY_FILTERS)) {
+      const value = query.get(key);
+      if (value) {
+        next[key] = value;
+        any = true;
+      }
+    }
+    const search = query.get('search') ?? '';
+    return { filters: next, search, any: any || Boolean(search) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.toString()]);
+
+  const [search, setSearch] = useState(fromUrl.search);
+  const [debounced, setDebounced] = useState(fromUrl.search);
+  const [filters, setFilters] = useState(fromUrl.filters);
   const [page, setPage] = useState(1);
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(fromUrl.any);
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -66,7 +91,20 @@ export default function Leads() {
   useLiveUpdates(['leads']);
 
   const { data: branches } = useBranches();
-  const { data: courses } = useCourses();
+
+  // A fresh link resets the view to what it asked for, then clears itself from
+  // the address bar so a reload does not silently re-apply a filter the person
+  // has since changed.
+  useEffect(() => {
+    if (!fromUrl.any) return;
+    setFilters(fromUrl.filters);
+    setSearch(fromUrl.search);
+    setDebounced(fromUrl.search);
+    setShowFilters(true);
+    setPage(1);
+    setQuery({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromUrl]);
 
   // Typing should not fire a request per keystroke.
   useEffect(() => {
@@ -84,10 +122,11 @@ export default function Leads() {
     if (filters.source) p.source = filters.source;
     if (filters.quality === 'test') p.isTest = 'true';
     if (filters.quality === 'incomplete') p.dataIssue = 'any';
-    if (filters.course) p.course = filters.course;
+    if (filters.course) p.courseRaw = filters.course;
     if (filters.open) p.open = filters.open;
     if (admin && filters.branch) p.branch = filters.branch;
     if (filters.assignedTo) p.assignedTo = filters.assignedTo;
+    if (filters.followUpDue) p.followUpDue = filters.followUpDue;
     return p;
   }, [page, debounced, filters, admin]);
 
@@ -240,14 +279,11 @@ export default function Leads() {
             )}
 
             <Field label={t('leads.course')}>
-              <Select value={filters.course} onChange={(e) => setFilter('course', e.target.value)}>
-                <option value="">{t('common.all')}</option>
-                {(courses ?? []).map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {bilingual(c.name, locale)}
-                  </option>
-                ))}
-              </Select>
+              <Input
+                value={filters.course}
+                onChange={(e) => setFilter('course', e.target.value)}
+                placeholder={t('common.all')}
+              />
             </Field>
 
             <Field label={t('leads.source')}>
@@ -276,6 +312,13 @@ export default function Leads() {
                 <option value="">{t('common.all')}</option>
                 <option value="true">{t('leads.openOnly')}</option>
                 <option value="false">{t('leads.closedOnly')}</option>
+              </Select>
+            </Field>
+
+            <Field label={t('leads.dueFollowUps')}>
+              <Select value={filters.followUpDue} onChange={(e) => setFilter('followUpDue', e.target.value)}>
+                <option value="">{t('common.all')}</option>
+                <option value="true">{t('dashboard.overdueFollowUps')}</option>
               </Select>
             </Field>
 

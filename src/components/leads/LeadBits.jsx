@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Phone, MessageCircle, Mail, Clock, AlertTriangle, CalendarClock } from 'lucide-react';
 import { PLATFORM_STYLES, STATUS_STYLES } from '../../lib/constants.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
-import { bilingual, formatPhone, phoneDigits, fromNow, followUpState, formatDate } from '../../lib/format.js';
+import { formatPhone, phoneDigits, fromNow, followUpState, formatDate } from '../../lib/format.js';
 import { Avatar, Badge, cx } from '../ui/index.jsx';
 
 /** Coloured pill for a pipeline status. */
@@ -115,7 +115,7 @@ export function LeadRow({ lead, showAssignee = true }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
 
-  const courseLabel = lead.course ? bilingual(lead.course.name, locale) : lead.courseRaw;
+  const courseLabel = lead.courseRaw;
 
   return (
     <Link

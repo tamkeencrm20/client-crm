@@ -115,7 +115,7 @@ export default function LeadDetail() {
   if (isError) return <ErrorState message={errorMessage(error)} onRetry={refetch} />;
 
   const { lead, activities } = data;
-  const courseLabel = lead.course ? bilingual(lead.course.name, locale) : lead.courseRaw;
+  const courseLabel = lead.courseRaw;
   const allowedNext = STATUS_TRANSITIONS[lead.status] ?? [];
 
   return (

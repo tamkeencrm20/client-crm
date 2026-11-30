@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { Check, Copy, Languages, Link2, Lock, Plug, Send, X } from 'lucide-react';
+import { Check, Copy, Languages, Link2, Lock, Plug, X } from 'lucide-react';
 import api, { API_ORIGIN, errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -17,7 +16,6 @@ import {
   Field,
   Input,
   LoadingBlock,
-  Select,
   cx,
 } from '../components/ui/index.jsx';
 import PushNotifications from '../components/settings/PushNotifications.jsx';
@@ -49,7 +47,6 @@ export default function Settings() {
       </div>
 
       {admin && <MetaCard />}
-      {admin && <SimulateCard />}
     </div>
   );
 }
@@ -265,77 +262,3 @@ function SyncLead() {
   );
 }
 
-/**
- * Fires a lead through the exact intake path a real Meta delivery takes, so
- * distribution can be demonstrated before the Business account is connected.
- */
-function SimulateCard() {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-
-  const [form, setForm] = useState({ fullName: '', phone: '', email: '', course: '', branch: '', platform: 'fb' });
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-
-  const mutate = useMutation({
-    mutationFn: () => {
-      const payload = { fullName: form.fullName.trim(), phone: form.phone.trim(), platform: form.platform };
-      if (form.email.trim()) payload.email = form.email.trim();
-      if (form.course.trim()) payload.course = form.course.trim();
-      if (form.branch.trim()) payload.branch = form.branch.trim();
-      return api.post('/meta/simulate-lead', payload);
-    },
-    onSuccess: ({ data }) => {
-      const { assignedTo, leadId } = data.data;
-      toast.success(assignedTo ? t('settings.simulated', { agent: assignedTo }) : t('settings.simulatedUnassigned'));
-      setForm({ fullName: '', phone: '', email: '', course: '', branch: '', platform: 'fb' });
-      qc.invalidateQueries({ queryKey: ['leads'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
-      if (leadId) navigate(`/leads/${leadId}`);
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
-
-  return (
-    <Card>
-      <CardHeader title={t('settings.simulateLead')} subtitle={t('settings.simulateHint')} />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          mutate.mutate();
-        }}
-        className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <Field label={t('leads.fullName')} required>
-          <Input value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
-        </Field>
-        <Field label={t('leads.phone')} required>
-          <Input dir="ltr" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0501234567" className="text-start" />
-        </Field>
-        <Field label={t('leads.email')} hint={t('common.optional')}>
-          <Input dir="ltr" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className="text-start" />
-        </Field>
-        <Field label={t('leads.branch')} hint="عجمان / dubai">
-          <Input value={form.branch} onChange={(e) => set('branch', e.target.value)} />
-        </Field>
-        <Field label={t('leads.course')} hint="KPI / إدارة المشاريع">
-          <Input value={form.course} onChange={(e) => set('course', e.target.value)} />
-        </Field>
-        <Field label={t('leads.platform')}>
-          <Select value={form.platform} onChange={(e) => set('platform', e.target.value)}>
-            <option value="fb">{t('source.meta_facebook')}</option>
-            <option value="ig">{t('source.meta_instagram')}</option>
-          </Select>
-        </Field>
-
-        <div className="sm:col-span-2 lg:col-span-3">
-          <Button type="submit" variant="accent" loading={mutate.isPending} disabled={!form.fullName.trim() || !form.phone.trim()}>
-            <Send className="h-4 w-4" />
-            {t('settings.simulate')}
-          </Button>
-        </div>
-      </form>
-    </Card>
-  );
-}

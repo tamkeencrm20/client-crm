@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useBranches } from '../hooks/useReferenceData.js';
-import { isAdmin, ROLES } from '../lib/constants.js';
+import { isAdmin, isMediaBuyer, ROLES } from '../lib/constants.js';
 import { bilingual, formatNumber, fromNow } from '../lib/format.js';
 import {
   Avatar,
@@ -74,7 +74,8 @@ export default function Team() {
   });
 
   // Media buyers report to the administration, not to a branch's team leader,
-  // so a leader gets neither the tab nor the rows behind it.
+  // so a leader gets neither the tab nor the rows behind it. A media buyer
+  // does see the leaders, because they are the ones who appoint them.
   const roleTabs = [
     { value: '', label: t('common.all') },
     { value: ROLES.AGENT, label: t('roles.agent') },
@@ -219,6 +220,7 @@ function UserFormModal({ open, target, onClose }) {
   const qc = useQueryClient();
 
   const admin = isAdmin(user);
+  const buyer = isMediaBuyer(user);
   const isNew = target === 'new';
   const [form, setForm] = useState(BLANK);
   const [errors, setErrors] = useState({});
@@ -337,10 +339,18 @@ function UserFormModal({ open, target, onClose }) {
         </Field>
 
         <Field label={t('team.role')}>
-          <Select value={form.role} onChange={(e) => set('role', e.target.value)} disabled={!admin}>
+          {/* A media buyer may appoint sales agents and team leaders, and only
+              when creating: changing someone's role afterwards stays with the
+              administration, as does every other role. The server enforces the
+              same list, so a stale page cannot grant more than this. */}
+          <Select
+            value={form.role}
+            onChange={(e) => set('role', e.target.value)}
+            disabled={!admin && !(buyer && isNew)}
+          >
             <option value={ROLES.AGENT}>{t('roles.agent')}</option>
+            {(admin || (buyer && isNew)) && <option value={ROLES.TEAM_LEADER}>{t('roles.team_leader')}</option>}
             {admin && <option value={ROLES.MEDIA_BUYER}>{t('roles.media_buyer')}</option>}
-            {admin && <option value={ROLES.TEAM_LEADER}>{t('roles.team_leader')}</option>}
             {admin && <option value={ROLES.ADMIN}>{t('roles.admin')}</option>}
           </Select>
         </Field>

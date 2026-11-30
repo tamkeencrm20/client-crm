@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -31,6 +32,7 @@ import api from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useBranches } from '../hooks/useReferenceData.js';
+import TeamWorkload from '../components/dashboard/TeamWorkload.jsx';
 import { useLiveUpdates } from '../hooks/useLiveUpdates.js';
 import { isAdmin, seesBranch, PIPELINE_ORDER, PLATFORM_STYLES, STATUS_STYLES, CHART_COLORS } from '../lib/constants.js';
 import { bilingual, formatMinutes, formatMoney, formatNumber, formatDate } from '../lib/format.js';
@@ -132,14 +134,14 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <Stat Icon={Users2} label={t('dashboard.totalLeads')} value={formatNumber(o?.totalLeads, locale)} sub={`${t('dashboard.leadsToday')}: ${formatNumber(o?.leadsToday, locale)}`} tone="brand" />
-          <Stat Icon={GraduationCap} label={t('dashboard.enrolled')} value={formatNumber(o?.enrolled, locale)} sub={`${t('dashboard.conversionRate')} ${o?.conversionRate ?? 0}%`} tone="emerald" />
+          <Stat Icon={Users2} label={t('dashboard.totalLeads')} value={formatNumber(o?.totalLeads, locale)} sub={`${t('dashboard.leadsToday')}: ${formatNumber(o?.leadsToday, locale)}`} tone="brand" to="/leads" />
+          <Stat Icon={GraduationCap} label={t('dashboard.enrolled')} value={formatNumber(o?.enrolled, locale)} sub={formatMoney(o?.revenue, locale)} tone="emerald" to="/leads?status=enrolled" />
           <Stat Icon={TrendingUp} label={t('dashboard.responseRate')} value={`${o?.responseRate ?? 0}%`} sub={`${t('dashboard.withinOneHour')} ${o?.respondedWithinOneHourRate ?? 0}%`} tone="violet" />
           <Stat Icon={Timer} label={t('dashboard.avgResponse')} value={formatMinutes(o?.avgResponseMinutes, t)} tone="amber" />
           <Stat Icon={Wallet} label={t('dashboard.revenue')} value={formatMoney(o?.revenue, locale)} tone="gold" />
-          <Stat Icon={UserX} label={t('dashboard.unassigned')} value={formatNumber(o?.unassigned, locale)} tone={o?.unassigned > 0 ? 'rose' : 'slate'} />
-          <Stat Icon={CalendarClock} label={t('dashboard.overdueFollowUps')} value={formatNumber(o?.overdueFollowUps, locale)} tone={o?.overdueFollowUps > 0 ? 'amber' : 'slate'} />
-          <Stat Icon={AlertTriangle} label={t('status.new')} value={formatNumber(o?.byStatus?.new, locale)} tone="sky" />
+          <Stat Icon={UserX} label={t('dashboard.unassigned')} value={formatNumber(o?.unassigned, locale)} tone={o?.unassigned > 0 ? 'rose' : 'slate'} to={leader ? '/leads?assignedTo=unassigned' : undefined} />
+          <Stat Icon={CalendarClock} label={t('dashboard.overdueFollowUps')} value={formatNumber(o?.overdueFollowUps, locale)} tone={o?.overdueFollowUps > 0 ? 'amber' : 'slate'} to="/leads?followUpDue=true" />
+          <Stat Icon={AlertTriangle} label={t('status.new')} value={formatNumber(o?.byStatus?.new, locale)} tone="sky" to="/leads?status=new" />
         </div>
       )}
 
@@ -195,7 +197,11 @@ export default function Dashboard() {
               const total = o?.totalLeads || 1;
               const pct = Math.round((count / total) * 100);
               return (
-                <div key={status}>
+                <Link
+                  key={status}
+                  to={`/leads?status=${status}`}
+                  className="block rounded-lg px-1 py-0.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
                   <div className="mb-1 flex items-center justify-between text-sm">
                     <span className="flex items-center gap-2 font-semibold text-slate-700">
                       <span className={cx('h-2 w-2 rounded-full', STATUS_STYLES[status].dot)} />
@@ -209,12 +215,17 @@ export default function Dashboard() {
                       style={{ width: `${pct}%`, backgroundColor: STATUS_STYLES[status].bar }}
                     />
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
         </Card>
       </div>
+
+      {/* Who is behind, right now — the panel that replaced the headline
+          conversion rate. Above the leaderboard on purpose: it is the one a
+          manager has to act on today. */}
+      {leader && <TeamWorkload params={params} agents={agents.data ?? []} />}
 
       {/* Agent leaderboard */}
       {leader && (
@@ -363,14 +374,18 @@ export default function Dashboard() {
                 <EmptyState title={t('dashboard.noDataYet')} className="py-10" />
               ) : (
                 sources.data.byCourse.map((c) => (
-                  <div key={c.courseId} className="flex items-center justify-between gap-3 px-5 py-3">
-                    <span className="truncate text-sm font-semibold text-slate-700">{bilingual(c.name, locale)}</span>
+                  <Link
+                    key={c.key}
+                    to={`/leads?course=${encodeURIComponent(c.name)}`}
+                    className="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-slate-50"
+                  >
+                    <span className="truncate text-sm font-semibold text-slate-700">{c.name}</span>
                     <span className="shrink-0 text-sm tabular-nums text-slate-500">
                       {formatNumber(c.leads, locale)}
                       <span className="mx-1 text-slate-300">·</span>
                       <span className="font-bold text-emerald-600">{formatNumber(c.enrolled, locale)}</span>
                     </span>
-                  </div>
+                  </Link>
                 ))
               )}
             </div>
@@ -379,13 +394,24 @@ export default function Dashboard() {
 
         {leader && (
           <Card>
-            <CardHeader title={t('dashboard.byCampaign')} />
+            <CardHeader
+              title={t('dashboard.byCampaign')}
+              action={
+                <Link to="/campaigns" className="text-xs font-bold text-brand-700 hover:underline">
+                  {t('common.viewAll')}
+                </Link>
+              }
+            />
             <div className="divide-y divide-slate-50">
               {(sources.data?.byCampaign ?? []).length === 0 ? (
                 <EmptyState title={t('dashboard.noDataYet')} className="py-10" />
               ) : (
                 sources.data.byCampaign.map((c) => (
-                  <div key={`${c.network ?? 'none'}-${c._id}`} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <Link
+                    key={`${c.network ?? 'none'}-${c._id}`}
+                    to={`/campaigns?campaign=${encodeURIComponent(c._id)}${c.network ? `&network=${c.network}` : ''}`}
+                    className="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-slate-50"
+                  >
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="truncate text-sm font-semibold text-slate-700">{c._id}</span>
                       {c.network && (
@@ -399,7 +425,7 @@ export default function Dashboard() {
                       <span className="mx-1 text-slate-300">·</span>
                       <span className="font-bold text-emerald-600">{formatNumber(c.enrolled, locale)}</span>
                     </span>
-                  </div>
+                  </Link>
                 ))
               )}
             </div>
@@ -449,9 +475,17 @@ const TONES = {
   slate: 'bg-slate-100 text-slate-500',
 };
 
-function Stat({ Icon, label, value, sub, tone = 'brand' }) {
-  return (
-    <Card className="p-4 sm:p-5">
+/**
+ * One headline number.
+ *
+ * With `to`, the whole tile becomes a link to the lead list already filtered
+ * to the leads behind the figure: a manager who sees "9 unassigned" wants the
+ * nine, and making them rebuild that filter by hand is how a dashboard ends up
+ * something people glance at rather than something they work from.
+ */
+function Stat({ Icon, label, value, sub, tone = 'brand', to }) {
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-wide text-slate-400 sm:text-[11px]">{label}</p>
         <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>
@@ -460,6 +494,19 @@ function Stat({ Icon, label, value, sub, tone = 'brand' }) {
       </div>
       <p className="mt-2 text-2xl font-black tabular-nums text-slate-900 sm:text-3xl">{value}</p>
       {sub && <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>}
+    </>
+  );
+
+  if (!to) return <Card className="p-4 sm:p-5">{body}</Card>;
+
+  return (
+    <Card className="p-0 transition hover:ring-2 hover:ring-brand-200">
+      <Link
+        to={to}
+        className="block rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-5"
+      >
+        {body}
+      </Link>
     </Card>
   );
 }
