@@ -24,6 +24,16 @@ export const seesBranch = (user) => ROLE_RANK[user?.role] >= ROLE_RANK.media_buy
 /** Who may configure the ad platforms. */
 export const managesPlatforms = (user) => isMediaBuyer(user) || isAdmin(user);
 
+/**
+ * Who may release the unassigned queue to the sales rotation.
+ *
+ * Leaders, plus the media buyer: pausing distribution is theirs, so
+ * resuming it has to be too. Handing the queue out picks nobody — the
+ * rotation does that — so it does not breach the rule that keeps a media
+ * buyer from grading the traffic they bought.
+ */
+export const canDistributeQueue = (user) => isLeader(user) || managesPlatforms(user);
+
 /** A media buyer reads the pipeline but never writes to it. */
 export const canEditLeads = (user) => !isMediaBuyer(user);
 

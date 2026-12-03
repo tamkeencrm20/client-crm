@@ -121,7 +121,7 @@
     "meeting": "اجتماع",
     "note": "ملاحظة",
     "status_change": "تغيير الحالة",
-    "assignment": "إسناد",
+    "assignment": "تحويل",
     "system": "النظام"
   },
   "callOutcome": {
@@ -181,7 +181,10 @@
     "thisMonth": "هذا الشهر",
     "lastMonth": "الشهر الماضي",
     "fromDate": "من",
-    "toDate": "إلى"
+    "toDate": "إلى",
+    "leadsWord": "عميل",
+    "noAgents": "لا موظفين في هذه الفترة",
+    "searchAgent": "ابحث باسم الموظف…"
   },
   "leads": {
     "title": "العملاء المحتملون",
@@ -259,7 +262,13 @@
     "quality": "نوع العملاء",
     "qualityNormal": "العملاء الفعليون",
     "qualityTest": "العملاء التجريبيون",
-    "qualityIncomplete": "الناقصون (بلا رقم)"
+    "qualityIncomplete": "الناقصون (بلا رقم)",
+    "pauseDistribution": "إيقاف التوزيع",
+    "resumeDistribution": "استئناف التوزيع",
+    "pauseDistributionHint": "يتوقّف إسناد العملاء الجدد، ويتوقّف سحبهم من الموظفين عند التأخير. يستمر وصولهم وينتظرون في «غير موزَّع».",
+    "resumeDistributionHint": "يعود الإسناد التلقائي وسحب المتأخرين، وتُوزَّع قائمة الانتظار.",
+    "distributionPaused": "أُوقف التوزيع — العملاء الجدد ينتظرون في «غير موزَّع»",
+    "distributionResumed": "استُؤنف التوزيع"
   },
   "queue": {
     "title": "مهامي اليوم",
@@ -427,9 +436,9 @@
     "running": "جارٍ الاستيراد…",
     "branch": "الفرع",
     "branchRequired": "اختر الفرع الذي ينتمي إليه هؤلاء العملاء",
-    "ownershipAdmin": "سيتم توزيع العملاء تلقائياً على موظفي الفرع المختار",
-    "ownershipLeader": "سيتم توزيع العملاء تلقائياً على موظفي فرعك",
-    "ownershipBuyer": "سيتم توزيع العملاء تلقائياً على موظفي فرعك",
+    "ownershipAdmin": "سيُضاف هؤلاء العملاء إلى الفرع المختار",
+    "ownershipLeader": "سيُضاف هؤلاء العملاء إلى فرعك",
+    "ownershipBuyer": "سيُضاف هؤلاء العملاء إلى فرعك",
     "ownershipAgent": "سيتم إسناد جميع العملاء إليك أنت وحدك",
     "result": "نتيجة الاستيراد",
     "dryRunResult": "نتيجة الفحص",
@@ -447,7 +456,10 @@
     "reasonMissingPhone": "رقم الهاتف مفقود أو غير مقروء",
     "reasonRepeatedInFile": "مكرر داخل نفس الملف",
     "reasonAlreadyExists": "مسجّل مسبقاً في النظام",
-    "handledBy": "يتابعه {{name}}"
+    "handledBy": "يتابعه {{name}}",
+    "distributeNow": "وزّع هؤلاء على الموظفين فوراً",
+    "distributeOnHint": "سيستلمهم الموظفون الآن. مناسب لعدد صغير فقط — ملف كبير يدفن الفريق ويُفقد الأولوية.",
+    "distributeOffHint": "سيدخلون قائمة «غير موزَّع»، وتوزّعهم أنت على دفعات حين يكون الفريق جاهزاً. هذا الخيار الأسلم لملف كبير."
   },
   "export": {
     "button": "تصدير Excel",
@@ -553,5 +565,34 @@
     "byAgent": "توزيع الأرقام على موظفي المبيعات",
     "byAgentHint": "من استلم أرقام هذه الحملة، وماذا فعل بها",
     "adSets": "المجموعات الإعلانية"
+  },
+  "agent": {
+    "downloadReport": "تقرير إكسل",
+    "conversion": "نسبة التحويل",
+    "overTime": "الأداء عبر الوقت",
+    "bySource": "حسب المصدر",
+    "lateLeads": "أرقام متأخرة",
+    "lateLeadsHint": "وصلته ولم يتواصل خلال {{minutes}} دقيقة — الحالة الآن، لا ضمن الفترة",
+    "nothingLate": "لا توجد أرقام متأخرة",
+    "overdueFollowUps": "متابعات فات موعدها",
+    "overdueFollowUpsHint": "موعد المتابعة مرّ ولم تُسجَّل — الحالة الآن، لا ضمن الفترة",
+    "nothingOverdue": "لا توجد متابعات متأخرة",
+    "showingOf": "يُعرض {{shown}} من {{total}}",
+    "assignedAt": "تاريخ التحويل",
+    "dueAt": "موعد المتابعة",
+    "metric": "المؤشر",
+    "value": "القيمة",
+    "forPeriod": "عن الفترة: {{period}}",
+    "asOfNow": "الحالة الآن — لا تتأثر بفلتر الفترة",
+    "waitingHours": "ساعات الانتظار",
+    "overdueDays": "أيام التأخير",
+    "sheetSummary": "ملخّص",
+    "sheetDaily": "يوماً بيوم",
+    "sheetBySource": "حسب المصدر",
+    "sheetLate": "أرقام متأخرة",
+    "sheetFollowUps": "متابعات متأخرة",
+    "date": "التاريخ",
+    "leadsCount": "عدد العملاء",
+    "reportDone": "تم تنزيل تقرير {{name}}"
   }
 }

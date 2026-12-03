@@ -121,7 +121,7 @@
     "meeting": "Meeting",
     "note": "Note",
     "status_change": "Status change",
-    "assignment": "Assignment",
+    "assignment": "Handover",
     "system": "System"
   },
   "callOutcome": {
@@ -181,7 +181,10 @@
     "thisMonth": "This month",
     "lastMonth": "Last month",
     "fromDate": "From",
-    "toDate": "To"
+    "toDate": "To",
+    "leadsWord": "leads",
+    "noAgents": "No agents in this period",
+    "searchAgent": "Search by name…"
   },
   "leads": {
     "title": "Leads",
@@ -259,7 +262,13 @@
     "quality": "Lead type",
     "qualityNormal": "Real leads",
     "qualityTest": "Test leads",
-    "qualityIncomplete": "Incomplete (no phone)"
+    "qualityIncomplete": "Incomplete (no phone)",
+    "pauseDistribution": "Pause distribution",
+    "resumeDistribution": "Resume distribution",
+    "pauseDistributionHint": "New leads stop being handed out, and late ones stop being taken off agents. They keep arriving and wait in the unassigned queue.",
+    "resumeDistributionHint": "Automatic assignment and late hand-overs resume, and the queue is released.",
+    "distributionPaused": "Distribution paused — new leads wait in the unassigned queue",
+    "distributionResumed": "Distribution resumed"
   },
   "queue": {
     "title": "My queue",
@@ -427,9 +436,9 @@
     "running": "Importing…",
     "branch": "Branch",
     "branchRequired": "Choose the branch these leads belong to",
-    "ownershipAdmin": "Leads will be distributed across the chosen branch team",
-    "ownershipLeader": "Leads will be distributed across your branch team",
-    "ownershipBuyer": "Leads will be distributed across your branch team",
+    "ownershipAdmin": "These leads will be added to the chosen branch",
+    "ownershipLeader": "These leads will be added to your branch",
+    "ownershipBuyer": "These leads will be added to your branch",
     "ownershipAgent": "Every lead will be assigned to you alone",
     "result": "Import result",
     "dryRunResult": "Check result",
@@ -447,7 +456,10 @@
     "reasonMissingPhone": "Missing or unreadable phone number",
     "reasonRepeatedInFile": "Repeated earlier in this same file",
     "reasonAlreadyExists": "Already in the CRM",
-    "handledBy": "handled by {{name}}"
+    "handledBy": "handled by {{name}}",
+    "distributeNow": "Hand these to agents now",
+    "distributeOnHint": "Agents receive them immediately. Fine for a short list — a large file buries the team and nothing gets priority.",
+    "distributeOffHint": "They wait in the unassigned queue for you to release in batches. The safer choice for a large file."
   },
   "export": {
     "button": "Export to Excel",
@@ -553,5 +565,34 @@
     "byAgent": "Spread across the sales team",
     "byAgentHint": "Who received this campaign’s leads, and what they did with them",
     "adSets": "Ad sets"
+  },
+  "agent": {
+    "downloadReport": "Excel report",
+    "conversion": "Conversion",
+    "overTime": "Performance over time",
+    "bySource": "By source",
+    "lateLeads": "Late leads",
+    "lateLeadsHint": "Given to them and not called within {{minutes}} minutes — as of now, not the period",
+    "nothingLate": "Nothing late",
+    "overdueFollowUps": "Overdue follow-ups",
+    "overdueFollowUpsHint": "The follow-up date has passed — as of now, not the period",
+    "nothingOverdue": "No overdue follow-ups",
+    "showingOf": "Showing {{shown}} of {{total}}",
+    "assignedAt": "Handed over",
+    "dueAt": "Due",
+    "metric": "Metric",
+    "value": "Value",
+    "forPeriod": "For the period: {{period}}",
+    "asOfNow": "As of now — not affected by the period filter",
+    "waitingHours": "Hours waiting",
+    "overdueDays": "Days overdue",
+    "sheetSummary": "Summary",
+    "sheetDaily": "Day by day",
+    "sheetBySource": "By source",
+    "sheetLate": "Late leads",
+    "sheetFollowUps": "Overdue follow-ups",
+    "date": "Date",
+    "leadsCount": "Leads",
+    "reportDone": "{{name}} report downloaded"
   }
 }

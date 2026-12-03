@@ -9,7 +9,16 @@ import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useBranches } from '../hooks/useReferenceData.js';
 import { useLiveUpdates } from '../hooks/useLiveUpdates.js';
-import { canEditLeads, canImportLeads, isAdmin, isLeader, LEAD_SOURCES, PIPELINE_ORDER, ROLES } from '../lib/constants.js';
+import {
+  canDistributeQueue,
+  canEditLeads,
+  canImportLeads,
+  isAdmin,
+  isLeader,
+  LEAD_SOURCES,
+  PIPELINE_ORDER,
+  ROLES,
+} from '../lib/constants.js';
 import { bilingual } from '../lib/format.js';
 import { downloadLeadsWorkbook } from '../lib/exportSheet.js';
 import {
@@ -28,6 +37,7 @@ import {
 import { LeadRow } from '../components/leads/LeadBits.jsx';
 import LeadFormModal from '../components/leads/LeadFormModal.jsx';
 import ImportModal from '../components/leads/ImportModal.jsx';
+import DistributionSwitch from '../components/leads/DistributionSwitch.jsx';
 
 const EMPTY_FILTERS = {
   status: '',
@@ -203,7 +213,12 @@ export default function Leads() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {leader && (
+          {/* No role test here: the switch decides for itself and renders
+              nothing when this person has no branch to pause. Two places
+              deciding is how it ended up invisible to the media buyer, who
+              is exactly who it is for. */}
+          <DistributionSwitch branches={branches} />
+          {canDistributeQueue(user) && (
             <Button variant="secondary" onClick={() => distribute.mutate()} loading={distribute.isPending}>
               <Shuffle className="h-4 w-4" />
               <span className="hidden sm:inline">{t('leads.distributeQueue')}</span>

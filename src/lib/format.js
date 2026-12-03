@@ -14,6 +14,14 @@ export function bilingual(value, locale) {
 
 export const formatDate = (d, locale = 'ar') => (d ? dayjs(d).locale(locale).format('D MMM YYYY') : '—');
 
+/**
+ * Day and month, no year — for chart ticks and range labels.
+ *
+ * A thirty-point axis has room for about five labels; the full date is three
+ * times as wide as it needs to be there and the labels run into each other.
+ */
+export const formatDay = (d, locale = 'ar') => (d ? dayjs(d).locale(locale).format('D MMM') : '—');
+
 export const formatDateTime = (d, locale = 'ar') =>
   d ? dayjs(d).locale(locale).format('D MMM YYYY · HH:mm') : '—';
 

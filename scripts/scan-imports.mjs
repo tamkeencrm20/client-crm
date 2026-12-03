@@ -1,19 +1,23 @@
 /**
  * Vite resolves nothing at build time, so a component used without being
  * imported builds cleanly and throws only when that branch happens to render.
- * This walks every JSX file and reports shared components used but not in scope.
+ * This walks every JSX file and reports components used but not in scope.
  *
  *   node scan-imports.mjs
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SHARED = [
-  'Avatar', 'Badge', 'Button', 'Card', 'CardHeader', 'EmptyState', 'ErrorState',
-  'Field', 'Input', 'LoadingBlock', 'Modal', 'Pagination', 'Select', 'Spinner',
-  'Switch', 'Tabs', 'Textarea',
-  'StatusBadge', 'PlatformBadge', 'FollowUpTag', 'ContactActions', 'LeadRow',
-];
+/**
+ * Tags that are capitalised but are not components to resolve.
+ *
+ * Everything else capitalised in a JSX position is a component by React's own
+ * rule, so this check no longer works from a list of known names — a list only
+ * ever catches the components somebody remembered to add to it, and the one
+ * that breaks the page is always the new one. AgentLeaderboard shipped
+ * unimported past a green run of this script for exactly that reason.
+ */
+const HTML_LIKE = new Set(['Fragment', 'React', 'Suspense', 'StrictMode', 'Profiler']);
 
 function walk(dir) {
   return readdirSync(dir).flatMap((entry) => {
@@ -22,18 +26,29 @@ function walk(dir) {
   });
 }
 
-/** Names bound by every import statement in the file. */
-function importedNames(src) {
+/** Every capitalised tag opened in the file: `<Foo`, `<Foo.Bar`. */
+function usedComponents(src) {
   const names = new Set();
-  const re = /import\s+([\s\S]*?)\s+from\s+['"][^'"]+['"]/g;
+  const re = /<([A-Z][A-Za-z0-9_]*)(?:\.[A-Za-z0-9_]+)*[\s/>]/g;
   let m;
-  while ((m = re.exec(src)) !== null) {
-    for (const part of m[1].replace(/[{}]/g, ',').split(',')) {
-      const name = part.trim().split(/\s+as\s+/).pop().trim();
-      if (name && name !== '*') names.add(name);
-    }
-  }
+  while ((m = re.exec(src)) !== null) names.add(m[1]);
   return names;
+}
+
+/**
+ * Is this name bound anywhere in the file other than as a tag?
+ *
+ * Rather than enumerate the ways a name can come into scope — imported,
+ * declared, destructured out of props, taken as a parameter — this strips the
+ * JSX tags and asks whether the name still appears at all. A name that occurs
+ * only ever as `<Name>` is bound nowhere and will throw on render; anything
+ * else, including `function Stat({ Icon })`, is in scope. Erring this way
+ * keeps the check quiet enough to stay in `npm run check`, which a noisy one
+ * would not survive.
+ */
+function boundSomewhere(src, name) {
+  const withoutTags = src.replace(new RegExp(`</?${name}\\b`, 'g'), '');
+  return new RegExp(`\\b${name}\\b`).test(withoutTags);
 }
 
 const files = walk('src').filter((f) => f.endsWith('.jsx'));
@@ -41,19 +56,15 @@ let problems = 0;
 
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
-  const imported = importedNames(src);
 
-  for (const name of SHARED) {
-    // Used as a JSX tag anywhere in the file.
-    if (!new RegExp(`<${name}[\\s/>\\n]`).test(src)) continue;
-    // Or declared right here, which several small helpers are.
-    if (new RegExp(`(function|const)\\s+${name}\\b`).test(src)) continue;
-    if (imported.has(name)) continue;
+  for (const name of usedComponents(src)) {
+    if (HTML_LIKE.has(name)) continue;
+    if (boundSomewhere(src, name)) continue;
 
     console.log(`  MISSING  ${name}  in  ${file}`);
     problems += 1;
   }
 }
 
-console.log(problems === 0 ? '✓ every shared component used is in scope' : `${problems} missing import(s)`);
+console.log(problems === 0 ? '✓ every component used is in scope' : `${problems} missing import(s)`);
 process.exit(problems === 0 ? 0 : 1);

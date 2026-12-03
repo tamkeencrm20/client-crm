@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx-js-style';
 import { AlertTriangle, CheckCircle2, FileSpreadsheet, Upload } from 'lucide-react';
 import api, { errorMessage } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -51,6 +51,16 @@ export default function ImportModal({ open, onClose }) {
   const [branch, setBranch] = useState('');
   const [report, setReport] = useState(null);
   const [dragging, setDragging] = useState(false);
+  /**
+   * Hand the rows straight to agents.
+   *
+   * Off by default, and the default is the whole point. A spreadsheet is a
+   * backlog, not people waiting by the phone — three thousand rows released
+   * at once buried the team, and the response clock then declared every one
+   * of them late. Parked, they wait in the unassigned queue for the leader
+   * to release at a pace the team can answer.
+   */
+  const [distribute, setDistribute] = useState(false);
 
   const admin = isAdmin(user);
   const { data: branches } = useBranches();
@@ -92,7 +102,19 @@ export default function ImportModal({ open, onClose }) {
 
       try {
         const buffer = await file.arrayBuffer();
-        const book = XLSX.read(buffer, { type: 'array' });
+
+        /*
+          A CSV carries no encoding, and the reader's guess for one without a
+          byte-order mark is a Western European codepage — so "محمد" arrived
+          as "Ù…Ø­Ù…Ø¯" and was saved that way, because the server trusts the
+          rows the browser parsed. Everything that writes Arabic writes UTF-8,
+          so decode as UTF-8 and say so. A spreadsheet is unaffected: .xlsx
+          stores its own encoding and is read from the bytes as before.
+        */
+        const isText = /\.(csv|txt|tsv)$/i.test(file.name) || /text\/|csv/.test(file.type);
+        const book = isText
+          ? XLSX.read(new TextDecoder('utf-8').decode(buffer), { type: 'string' })
+          : XLSX.read(buffer, { type: 'array' });
         const sheet = book.Sheets[book.SheetNames[0]];
         // defval keeps empty cells as empty strings so column positions stay
         // aligned; raw:false renders dates and numbers the way they look in Excel.
@@ -131,6 +153,7 @@ export default function ImportModal({ open, onClose }) {
         rows,
         ...(admin && branch ? { branch } : {}),
         dryRun,
+        distribute,
       }),
     onSuccess: ({ data }, dryRun) => {
       setReport(data.data);
@@ -329,6 +352,26 @@ export default function ImportModal({ open, onClose }) {
             <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-800">
               {t(`import.${ownershipKey}`)}
             </p>
+
+            {/*
+              Off by default. Releasing a whole spreadsheet at once is what
+              buried the team last time, so distributing is the deliberate
+              choice and parking is the quiet one.
+            */}
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3">
+              <input
+                type="checkbox"
+                checked={distribute}
+                onChange={(e) => setDistribute(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+              />
+              <span className="text-sm">
+                <span className="font-bold text-slate-800">{t('import.distributeNow')}</span>
+                <span className="mt-0.5 block text-xs text-slate-500">
+                  {t(distribute ? 'import.distributeOnHint' : 'import.distributeOffHint')}
+                </span>
+              </span>
+            </label>
           </div>
         )}
 

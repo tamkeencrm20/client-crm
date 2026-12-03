@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDays, ChevronDown } from 'lucide-react';
 import dayjs from 'dayjs';
 
+import { useLocale } from '../../context/LocaleContext.jsx';
+import { formatDate, formatDay } from '../../lib/format.js';
+
 import { cx } from './index.jsx';
 
 /**
@@ -25,6 +28,7 @@ import { cx } from './index.jsx';
  */
 export default function DateRange({ value, onChange, className }) {
   const { t } = useTranslation();
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
 
@@ -63,11 +67,15 @@ export default function DateRange({ value, onChange, className }) {
 
   const active = presets.find((p) => p.from === value.from && p.to === value.to);
 
+  // dayjs formats in its own default locale, which is English whatever the
+  // app is set to — so a hand-picked range read "4 Nov — 3 Dec 2026" in the
+  // middle of an Arabic page. Intl, via the app's own helper, follows the
+  // locale the user chose.
   const label = active
     ? t(`dashboard.${active.key}`)
     : value.from === value.to
-      ? dayjs(value.from).format('D MMM YYYY')
-      : `${dayjs(value.from).format('D MMM')} — ${dayjs(value.to).format('D MMM YYYY')}`;
+      ? formatDate(value.from, locale)
+      : `${formatDay(value.from, locale)} — ${formatDate(value.to, locale)}`;
 
   /**
    * Keep the two ends in order.

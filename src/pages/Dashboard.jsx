@@ -29,10 +29,10 @@ import {
   CalendarClock,
 } from 'lucide-react';
 import api from '../lib/api.js';
+import AgentLeaderboard from '../components/dashboard/AgentLeaderboard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useBranches } from '../hooks/useReferenceData.js';
-import TeamWorkload from '../components/dashboard/TeamWorkload.jsx';
 import { useLiveUpdates } from '../hooks/useLiveUpdates.js';
 import { isAdmin, seesBranch, PIPELINE_ORDER, PLATFORM_STYLES, STATUS_STYLES, CHART_COLORS } from '../lib/constants.js';
 import { bilingual, formatMinutes, formatMoney, formatNumber, formatDate } from '../lib/format.js';
@@ -217,63 +217,16 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Who is behind, right now — the panel that replaced the headline
-          conversion rate. Above the leaderboard on purpose: it is the one a
-          manager has to act on today. */}
-      {leader && <TeamWorkload params={params} agents={agents.data ?? []} />}
+      {/*
+        The per-agent workload table used to sit here. It now lives on each
+        agent's own page, where the late leads and overdue follow-ups it
+        counted are listed by name and can actually be opened — on the
+        dashboard it was seven columns of numbers nobody could act on
+        without leaving the page anyway.
+      */}
 
       {/* Agent leaderboard */}
-      {leader && (
-        <Card>
-          <CardHeader title={t('dashboard.topAgents')} />
-          {agents.isLoading ? (
-            <LoadingBlock className="p-4" />
-          ) : (agents.data?.length ?? 0) === 0 ? (
-            <EmptyState title={t('dashboard.noDataYet')} />
-          ) : (
-            <div className="overflow-x-auto scroll-thin">
-              <table className="w-full min-w-[42rem] text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 text-start text-xs font-bold uppercase tracking-wide text-slate-400">
-                    <th className="px-5 py-3 text-start">{t('team.name')}</th>
-                    <th className="px-3 py-3 text-start">{t('dashboard.totalLeads')}</th>
-                    <th className="px-3 py-3 text-start">{t('status.contacted')}</th>
-                    <th className="px-3 py-3 text-start">{t('dashboard.enrolled')}</th>
-                    <th className="px-3 py-3 text-start">{t('dashboard.conversionRate')}</th>
-                    <th className="px-3 py-3 text-start">{t('dashboard.avgResponse')}</th>
-                    <th className="px-5 py-3 text-start">{t('dashboard.revenue')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {agents.data.map((a, i) => (
-                    <tr key={a.agentId} className="border-b border-slate-50 last:border-0 hover:bg-slate-50">
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black',
-                            i === 0 ? 'bg-gold-500 text-white' : i === 1 ? 'bg-slate-300 text-slate-700' : i === 2 ? 'bg-accent-200 text-accent-800' : 'bg-slate-100 text-slate-500')}>
-                            {i + 1}
-                          </span>
-                          <Avatar name={a.name} size="sm" />
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-slate-900">{a.name}</p>
-                            {a.branch?.name && <p className="truncate text-xs text-slate-500">{bilingual(a.branch.name, locale)}</p>}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 font-semibold tabular-nums">{formatNumber(a.leads, locale)}</td>
-                      <td className="px-3 py-3 tabular-nums text-slate-600">{formatNumber(a.contacted, locale)}</td>
-                      <td className="px-3 py-3 font-bold tabular-nums text-emerald-600">{formatNumber(a.enrolled, locale)}</td>
-                      <td className="px-3 py-3 tabular-nums">{a.conversionRate}%</td>
-                      <td className="px-3 py-3 tabular-nums text-slate-600">{formatMinutes(a.avgResponseMinutes, t)}</td>
-                      <td className="px-5 py-3 font-semibold tabular-nums">{formatMoney(a.revenue, locale)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-      )}
+      {leader && <AgentLeaderboard agents={agents.data} isLoading={agents.isLoading} />}
 
       {/* Branch comparison + sources */}
       <div className="grid gap-4 xl:grid-cols-2">

@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import MyQueue from './pages/MyQueue.jsx';
 import Leads from './pages/Leads.jsx';
 import LeadDetail from './pages/LeadDetail.jsx';
+import AgentDetail from './pages/AgentDetail.jsx';
 import Team from './pages/Team.jsx';
 import Branches from './pages/Branches.jsx';
 import Notifications from './pages/Notifications.jsx';
@@ -61,6 +62,8 @@ export default function App() {
         <Route path="queue" element={<MyQueue />} />
         <Route path="leads" element={<Leads />} />
         <Route path="leads/:id" element={<LeadDetail />} />
+        {/* One salesperson's own analytics, reached from the leaderboard. */}
+        <Route path="team/:id" element={<AgentDetail />} />
         <Route
           path="campaigns"
           element={
