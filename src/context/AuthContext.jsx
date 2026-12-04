@@ -9,9 +9,16 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState(() => readAuth()?.user ?? null);
-  // Blocks the first render until the stored token has been checked against
-  // the server, so a page refresh does not flash the login screen.
-  const [booting, setBooting] = useState(() => Boolean(readAuth()?.accessToken));
+  // Only blocks the first render when there is nothing to show yet: a token
+  // but no remembered user. With both in storage the app opens on the last
+  // known session and the check runs behind it, so opening the CRM no longer
+  // means watching a spinner while a phone on mobile data waits for /auth/me.
+  // If that check fails the interceptor signs out and the login screen takes
+  // over, which is the same destination, reached without the wait.
+  const [booting, setBooting] = useState(() => {
+    const stored = readAuth();
+    return Boolean(stored?.accessToken) && !stored?.user;
+  });
   const [expired, setExpired] = useState(false);
 
   const signOutLocal = useCallback(() => {

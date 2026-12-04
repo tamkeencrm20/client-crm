@@ -9,6 +9,8 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { registerServiceWorker } from './lib/registerServiceWorker.js';
+import { offerUpdate } from './lib/swUpdate.js';
+import UpdateBanner from './components/layout/UpdateBanner.jsx';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +28,7 @@ const queryClient = new QueryClient({
 // worker is what makes the app installable and able to receive push, and
 // tying it to a component's lifecycle would mean it comes and goes with
 // whatever happens to be mounted.
-registerServiceWorker();
+registerServiceWorker(offerUpdate);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -37,6 +39,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <BrowserRouter>
               <App />
             </BrowserRouter>
+            <UpdateBanner />
           </AuthProvider>
         </ToastProvider>
       </LocaleProvider>

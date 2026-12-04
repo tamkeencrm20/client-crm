@@ -279,6 +279,7 @@
     "allClearHint": "Nicely done, you are all caught up"
   },
   "team": {
+    "viewPerformance": "View performance",
     "title": "Team",
     "subtitle": "Sales agents and team leaders",
     "addUser": "Add member",
@@ -460,6 +461,11 @@
     "distributeNow": "Hand these to agents now",
     "distributeOnHint": "Agents receive them immediately. Fine for a short list — a large file buries the team and nothing gets priority.",
     "distributeOffHint": "They wait in the unassigned queue for you to release in batches. The safer choice for a large file."
+  },
+  "update": {
+    "ready": "A new version is ready",
+    "now": "Update now",
+    "later": "Later"
   },
   "export": {
     "button": "Export to Excel",

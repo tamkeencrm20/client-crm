@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Pencil, Plus, RefreshCcw, Search, UserCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BarChart3, KeyRound, Pencil, Plus, RefreshCcw, Search, UserCircle2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -179,6 +180,15 @@ export default function Team() {
                     {u.lastLoginAt ? `${t('team.lastLogin')}: ${fromNow(u.lastLoginAt, locale)}` : '—'}
                   </span>
                   <div className="flex shrink-0 gap-1">
+                    {u.role === ROLES.AGENT && (
+                      <Link
+                        to={`/team/${u._id}`}
+                        title={t('team.viewPerformance')}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-brand-700"
+                      >
+                        <BarChart3 className="h-4 w-4" />
+                      </Link>
+                    )}
                     <Button variant="ghost" size="icon" onClick={() => setResetting(u)} title={t('team.resetPassword')}>
                       <KeyRound className="h-4 w-4" />
                     </Button>

@@ -62,8 +62,18 @@ export default function App() {
         <Route path="queue" element={<MyQueue />} />
         <Route path="leads" element={<Leads />} />
         <Route path="leads/:id" element={<LeadDetail />} />
-        {/* One salesperson's own analytics, reached from the leaderboard. */}
-        <Route path="team/:id" element={<AgentDetail />} />
+        {/* One salesperson's own analytics, reached from the leaderboard and
+            from the team directory. Gated like the API behind it, which
+            answers a salesperson with a 403: without this they would reach a
+            page that can only ever show an error. */}
+        <Route
+          path="team/:id"
+          element={
+            <Protected minRole="media_buyer">
+              <AgentDetail />
+            </Protected>
+          }
+        />
         <Route
           path="campaigns"
           element={
