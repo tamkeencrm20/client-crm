@@ -439,7 +439,9 @@
     "testLeadNoForms": "No forms on this ad account",
     "testLeadDraft": "draft",
     "testLeadSent": "Test lead sent ({{id}}) — it should arrive within seconds",
-    "testLeadNeedsSub": "Register the webhook first, or the test lead has nowhere to go."
+    "testLeadNeedsSub": "Register the webhook first, or the test lead has nowhere to go.",
+    "subscribedAll": "Registered on all {{total}} ad accounts — leads will arrive automatically",
+    "subscribedPartly": "Registered {{done}} of {{total}} ad accounts. Refused: {{failures}}"
   },
   "import": {
     "title": "Import leads from a file",

@@ -434,8 +434,24 @@ function Subscription({ platform, status }) {
 
   const subscribe = useMutation({
     mutationFn: async () => (await api.post(`/${platform}/subscribe`)).data.data,
-    onSuccess: () => {
-      toast.success(t('platform.subscribed'));
+    onSuccess: (data) => {
+      // A subscription covers one ad account. Saying "done" when three of four
+      // registered would leave a branch's campaign silently undelivered.
+      if (data.failures?.length) {
+        toast.error(
+          t('platform.subscribedPartly', {
+            done: data.subscribedCount,
+            total: data.totalCount,
+            failures: data.failures.join(' · '),
+          }),
+        );
+      } else {
+        toast.success(
+          data.totalCount > 1
+            ? t('platform.subscribedAll', { total: data.totalCount })
+            : t('platform.subscribed'),
+        );
+      }
       qc.invalidateQueries({ queryKey: ['platform', platform, 'subscription'] });
     },
     onError: (err) => toast.error(errorMessage(err)),
