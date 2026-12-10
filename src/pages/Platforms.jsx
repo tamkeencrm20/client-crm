@@ -472,6 +472,20 @@ function Subscription({ platform, status }) {
         </div>
       )}
 
+      {/*
+        What the token was actually issued with, as TikTok reported it. The
+        portal shows what the app asks for, which is not the same thing: a
+        token keeps whatever was granted the day it was made. When a call is
+        refused for permissions, this is the only honest place to look.
+      */}
+      {status.authorized && status.scopes?.length > 0 && (
+        <Field label={t('platform.tokenScopes')} hint={t('platform.tokenScopesHint')}>
+          <p dir="ltr" className="text-start font-mono text-[11px] leading-5 text-slate-500">
+            {status.scopes.join(', ')}
+          </p>
+        </Field>
+      )}
+
       {(!status.authorized || reauthorizing) && (
         <Field label={t('platform.authorize')} hint={t('platform.authorizeHint')}>
           <div className="flex gap-2">

@@ -428,8 +428,10 @@
     "authorized": "Authorized — token stored",
     "authorizedWith": "Authorized — ad account {{ids}}",
     "reauthorize": "Re-authorize with a new code",
-    "noLeadPermission": "This token has no Lead Management permission, and TikTok will not deliver leads without it. Add it in TikTok under Authorization → Scope of permission, then authorize again with a fresh code — a token keeps the permissions it was issued with, so adding the scope alone is not enough.",
-    "authorizedNoLeads": "Authorized, but the token has no Lead Management permission"
+    "noLeadPermission": "This token was issued without scope 12000000 (Lead Management). If TikTok refuses to register the webhook, check that first: enable it under Authorization → Scope of permission, then authorize again — a token keeps the permissions it was issued with.",
+    "authorizedNoLeads": "Authorized, but the token has no Lead Management permission",
+    "tokenScopes": "Scopes this token holds",
+    "tokenScopesHint": "Scope ids exactly as TikTok reported them at authorization. 12000000 is Lead Management. The portal list shows what the app asks for; this is what the token was actually issued with."
   },
   "import": {
     "title": "Import leads from a file",
