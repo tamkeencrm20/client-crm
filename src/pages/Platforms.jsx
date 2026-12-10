@@ -401,6 +401,7 @@ function Subscription({ platform, status }) {
   const qc = useQueryClient();
 
   const [authCode, setAuthCode] = useState('');
+  const [reauthorizing, setReauthorizing] = useState(false);
   const supported = status.appIdConfigured !== undefined;
 
   const subscription = useQuery({
@@ -423,12 +424,17 @@ function Subscription({ platform, status }) {
     mutationFn: async () =>
       (await api.post(`/${platform}/authorize`, { authCode: authCode.trim() })).data.data,
     onSuccess: (data) => {
-      toast.success(
-        data.advertiserIds?.length
-          ? t('platform.authorizedWith', { ids: data.advertiserIds.join(', ') })
-          : t('platform.authorized'),
-      );
+      // A successful exchange with no lead permission is the trap: it looks
+      // like it worked, and fails two buttons later. Say so now.
+      if (data.canReadLeads === false) toast.error(t('platform.authorizedNoLeads'));
+      else
+        toast.success(
+          data.advertiserIds?.length
+            ? t('platform.authorizedWith', { ids: data.advertiserIds.join(', ') })
+            : t('platform.authorized'),
+        );
       setAuthCode('');
+      setReauthorizing(false);
       qc.invalidateQueries({ queryKey: ['platform', platform] });
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -452,7 +458,21 @@ function Subscription({ platform, status }) {
         token setting fails later with "access token is incorrect", which does
         not hint that the wrong kind of value was given.
       */}
-      {!status.authorized && (
+      {/*
+        The missing permission, said once and plainly. TikTok's own answer is
+        "No permission", which names neither what is missing nor that a new
+        authorization is needed to pick it up — and a token keeps whatever
+        permissions it was issued with, so adding the scope alone changes
+        nothing.
+      */}
+      {status.authorized && status.leadPermission === false && (
+        <div className="flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>{t('platform.noLeadPermission')}</p>
+        </div>
+      )}
+
+      {(!status.authorized || reauthorizing) && (
         <Field label={t('platform.authorize')} hint={t('platform.authorizeHint')}>
           <div className="flex gap-2">
             <Input
@@ -471,6 +491,22 @@ function Subscription({ platform, status }) {
             </Button>
           </div>
         </Field>
+      )}
+
+      {/*
+        Re-authorizing is not an edge case here: it is the fix for a missing
+        permission, and the only way to replace a revoked or expired token.
+        Hiding the field once authorized made the one repair anyone needs
+        unreachable from the page.
+      */}
+      {status.authorized && !reauthorizing && (
+        <button
+          type="button"
+          onClick={() => setReauthorizing(true)}
+          className="text-xs font-bold text-brand-600 underline underline-offset-4 hover:text-brand-700"
+        >
+          {t('platform.reauthorize')}
+        </button>
       )}
 
       <Field label={t('platform.subscription')} hint={t('platform.subscriptionHint')}>

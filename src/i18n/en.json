@@ -426,7 +426,10 @@
     "authorizeHint": "Open TikTok's advertiser authorization URL and approve. It redirects back with auth_code=… — paste that value here. It is valid for one hour and one use. The server trades it for the token and keeps it, so no token is ever copied or put in Railway.",
     "authorizeAction": "Authorize",
     "authorized": "Authorized — token stored",
-    "authorizedWith": "Authorized — ad account {{ids}}"
+    "authorizedWith": "Authorized — ad account {{ids}}",
+    "reauthorize": "Re-authorize with a new code",
+    "noLeadPermission": "This token has no Lead Management permission, and TikTok will not deliver leads without it. Add it in TikTok under Authorization → Scope of permission, then authorize again with a fresh code — a token keeps the permissions it was issued with, so adding the scope alone is not enough.",
+    "authorizedNoLeads": "Authorized, but the token has no Lead Management permission"
   },
   "import": {
     "title": "Import leads from a file",
