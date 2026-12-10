@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart, Bar, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, Check, Copy, Link2, Radio, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, FlaskConical, Link2, Radio, X } from 'lucide-react';
 import api, { API_ORIGIN, errorMessage } from '../lib/api.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -402,6 +402,7 @@ function Subscription({ platform, status }) {
 
   const [authCode, setAuthCode] = useState('');
   const [reauthorizing, setReauthorizing] = useState(false);
+  const [formId, setFormId] = useState('');
   const supported = status.appIdConfigured !== undefined;
 
   const subscription = useQuery({
@@ -409,6 +410,26 @@ function Subscription({ platform, status }) {
     queryFn: async () => (await api.get(`/${platform}/subscription`)).data.data,
     enabled: supported,
     retry: false,
+  });
+
+  // Only worth loading once something is subscribed: a test lead sent before
+  // then goes nowhere, and would be read as a broken form rather than a
+  // missing subscription.
+  const forms = useQuery({
+    queryKey: ['platform', platform, 'forms'],
+    queryFn: async () => (await api.get(`/${platform}/forms`)).data.data.forms ?? [],
+    enabled: supported && Boolean(status.authorized),
+    retry: false,
+  });
+
+  const testLead = useMutation({
+    mutationFn: async () =>
+      (await api.post(`/${platform}/test-lead`, { pageId: formId })).data.data,
+    onSuccess: (data) => {
+      toast.success(t('platform.testLeadSent', { id: data.leadId || '—' }));
+      qc.invalidateQueries({ queryKey: ['platform', platform] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
   });
 
   const subscribe = useMutation({
@@ -548,6 +569,52 @@ function Subscription({ platform, status }) {
         </Button>
       </div>
       </Field>
+
+      {/*
+        The only self-serve way to prove the whole chain works. Previewing a
+        form in Ads Manager generates no lead and fires no webhook, so the
+        obvious test looks like a failure; this one travels the real path.
+      */}
+      {status.authorized && (
+        <Field label={t('platform.testLead')} hint={t('platform.testLeadHint')}>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={formId}
+              onChange={(event) => setFormId(event.target.value)}
+              disabled={forms.isLoading || !forms.data?.length}
+              className="min-w-[14rem] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-50 disabled:text-slate-400"
+            >
+              <option value="">
+                {forms.isLoading
+                  ? t('common.loading')
+                  : forms.data?.length
+                    ? t('platform.testLeadPick')
+                    : t('platform.testLeadNoForms')}
+              </option>
+              {(forms.data ?? []).map((form) => (
+                <option key={form.pageId} value={form.pageId}>
+                  {form.published ? form.title : `${form.title} — ${t('platform.testLeadDraft')}`}
+                </option>
+              ))}
+            </select>
+
+            <Button
+              variant="secondary"
+              onClick={() => testLead.mutate()}
+              loading={testLead.isPending}
+              disabled={!formId || !live}
+            >
+              <FlaskConical className="h-4 w-4" />
+              {t('platform.testLeadAction')}
+            </Button>
+          </div>
+
+          {!live && <p className="mt-2 text-xs text-amber-700">{t('platform.testLeadNeedsSub')}</p>}
+          {forms.isError && (
+            <p className="mt-2 text-xs text-rose-600">{errorMessage(forms.error)}</p>
+          )}
+        </Field>
+      )}
     </div>
   );
 }

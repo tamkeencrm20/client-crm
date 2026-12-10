@@ -431,7 +431,15 @@
     "noLeadPermission": "This token was issued without scope 12000000 (Lead Management). If TikTok refuses to register the webhook, check that first: enable it under Authorization → Scope of permission, then authorize again — a token keeps the permissions it was issued with.",
     "authorizedNoLeads": "Authorized, but the token has no Lead Management permission",
     "tokenScopes": "Scopes this token holds",
-    "tokenScopesHint": "Scope ids exactly as TikTok reported them at authorization. 12000000 is Lead Management. The portal list shows what the app asks for; this is what the token was actually issued with."
+    "tokenScopesHint": "Scope ids exactly as TikTok reported them at authorization. 12000000 is Lead Management. The portal list shows what the app asks for; this is what the token was actually issued with.",
+    "testLead": "Test lead",
+    "testLeadHint": "TikTok's own end-to-end test: it creates a lead that travels the same path a real one does, webhook included. Note that previewing a form in Ads Manager creates no lead and fires no webhook, so that test proving nothing is not a fault.",
+    "testLeadPick": "Pick a form",
+    "testLeadAction": "Send a test lead",
+    "testLeadNoForms": "No forms on this ad account",
+    "testLeadDraft": "draft",
+    "testLeadSent": "Test lead sent ({{id}}) — it should arrive within seconds",
+    "testLeadNeedsSub": "Register the webhook first, or the test lead has nowhere to go."
   },
   "import": {
     "title": "Import leads from a file",
