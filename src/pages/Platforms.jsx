@@ -400,6 +400,7 @@ function Subscription({ platform, status }) {
   const toast = useToast();
   const qc = useQueryClient();
 
+  const [authCode, setAuthCode] = useState('');
   const supported = status.appIdConfigured !== undefined;
 
   const subscription = useQuery({
@@ -418,6 +419,21 @@ function Subscription({ platform, status }) {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
+  const authorize = useMutation({
+    mutationFn: async () =>
+      (await api.post(`/${platform}/authorize`, { authCode: authCode.trim() })).data.data,
+    onSuccess: (data) => {
+      toast.success(
+        data.advertiserIds?.length
+          ? t('platform.authorizedWith', { ids: data.advertiserIds.join(', ') })
+          : t('platform.authorized'),
+      );
+      setAuthCode('');
+      qc.invalidateQueries({ queryKey: ['platform', platform] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
   if (!supported) return null;
 
   // Three states worth telling apart, because they need different actions:
@@ -427,7 +443,37 @@ function Subscription({ platform, status }) {
   const elsewhere = !live && (subscription.data?.subscriptions?.length ?? 0) > 0;
 
   return (
-    <Field label={t('platform.subscription')} hint={t('platform.subscriptionHint')}>
+    <div className="space-y-4">
+      {/*
+        Shown until the app holds its own authorization. The value pasted here
+        is the `auth_code` from the redirect URL — not the access token, which
+        is the mistake this field exists to make impossible: the redirect
+        carries something that looks like a credential, and putting it in the
+        token setting fails later with "access token is incorrect", which does
+        not hint that the wrong kind of value was given.
+      */}
+      {!status.authorized && (
+        <Field label={t('platform.authorize')} hint={t('platform.authorizeHint')}>
+          <div className="flex gap-2">
+            <Input
+              dir="ltr"
+              value={authCode}
+              onChange={(e) => setAuthCode(e.target.value)}
+              className="text-start font-mono text-xs"
+              placeholder="auth_code=…"
+            />
+            <Button
+              onClick={() => authorize.mutate()}
+              loading={authorize.isPending}
+              disabled={!authCode.trim()}
+            >
+              {t('platform.authorizeAction')}
+            </Button>
+          </div>
+        </Field>
+      )}
+
+      <Field label={t('platform.subscription')} hint={t('platform.subscriptionHint')}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge
           className={
@@ -451,7 +497,8 @@ function Subscription({ platform, status }) {
           {live ? t('platform.resubscribe') : t('platform.subscribe')}
         </Button>
       </div>
-    </Field>
+      </Field>
+    </div>
   );
 }
 

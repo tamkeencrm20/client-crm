@@ -421,7 +421,12 @@
     "subscriptionMissing": "Not registered",
     "subscribe": "Register webhook",
     "resubscribe": "Re-register",
-    "subscribed": "Registered — leads will arrive automatically"
+    "subscribed": "Registered — leads will arrive automatically",
+    "authorize": "Authorize the app",
+    "authorizeHint": "Open TikTok's advertiser authorization URL and approve. It redirects back with auth_code=… — paste that value here. It is valid for one hour and one use. The server trades it for the token and keeps it, so no token is ever copied or put in Railway.",
+    "authorizeAction": "Authorize",
+    "authorized": "Authorized — token stored",
+    "authorizedWith": "Authorized — ad account {{ids}}"
   },
   "import": {
     "title": "Import leads from a file",
