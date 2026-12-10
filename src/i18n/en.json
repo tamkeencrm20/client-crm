@@ -411,7 +411,17 @@
     "leadsMissingPhone": "{{count}} lead(s) arrived with no phone number and are waiting in the unassigned queue.",
     "pageRouting": "Pages and branches",
     "noBranch": "No branch",
-    "noPagesMapped": "No page is mapped to a branch. Set META_PAGE_BRANCHES in the server settings and restart, or every lead arrives with no branch."
+    "noPagesMapped": "No page is mapped to a branch. Set META_PAGE_BRANCHES in the server settings and restart, or every lead arrives with no branch.",
+    "appId": "App ID",
+    "advertiserId": "Ad account",
+    "subscription": "Lead subscription",
+    "subscriptionHint": "TikTok has no page for setting a webhook URL — it is registered by one API call. The server makes it with the settings it already holds.",
+    "subscriptionLive": "Live, pointed at this server",
+    "subscriptionElsewhere": "Live, but pointed elsewhere",
+    "subscriptionMissing": "Not registered",
+    "subscribe": "Register webhook",
+    "resubscribe": "Re-register",
+    "subscribed": "Registered — leads will arrive automatically"
   },
   "import": {
     "title": "Import leads from a file",

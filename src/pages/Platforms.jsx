@@ -231,6 +231,12 @@ function PlatformPanel({ platform, status }) {
         <Flag ok={status.appSecretConfigured} label={t('platform.appSecret')} />
         <Flag ok={status.verifyTokenConfigured} label={t('platform.verifyToken')} />
         <Flag ok={tokenConfigured} label={t('platform.accessToken')} />
+        {status.appIdConfigured !== undefined && (
+          <Flag ok={status.appIdConfigured} label={t('platform.appId')} />
+        )}
+        {status.advertiserConfigured !== undefined && (
+          <Flag ok={status.advertiserConfigured} label={t('platform.advertiserId')} />
+        )}
       </div>
 
       <Field label={t('platform.webhookUrl')}>
@@ -241,6 +247,8 @@ function PlatformPanel({ platform, status }) {
           </Button>
         </div>
       </Field>
+
+      <Subscription platform={platform} status={status} />
 
       {/*
         Rendered even when empty. Hiding it was indistinguishable from a
@@ -372,6 +380,78 @@ function Metric({ label, value }) {
       <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</p>
       <p className="mt-0.5 truncate text-sm font-bold text-slate-800">{value}</p>
     </div>
+  );
+}
+
+/**
+ * Registering the webhook with the network, for a network that has no page of
+ * its own to do it on.
+ *
+ * TikTok's only way to set a callback URL is an API call carrying the app id,
+ * the app secret, the access token and the advertiser id. Those four already
+ * live in the server's settings, so the server makes the call — an operator
+ * copying them into a terminal is how they end up in a screenshot.
+ *
+ * Rendered only where the server offers the route, which it reports by giving
+ * the status an `appIdConfigured` flag. Other networks render nothing.
+ */
+function Subscription({ platform, status }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const qc = useQueryClient();
+
+  const supported = status.appIdConfigured !== undefined;
+
+  const subscription = useQuery({
+    queryKey: ['platform', platform, 'subscription'],
+    queryFn: async () => (await api.get(`/${platform}/subscription`)).data.data,
+    enabled: supported,
+    retry: false,
+  });
+
+  const subscribe = useMutation({
+    mutationFn: async () => (await api.post(`/${platform}/subscribe`)).data.data,
+    onSuccess: () => {
+      toast.success(t('platform.subscribed'));
+      qc.invalidateQueries({ queryKey: ['platform', platform, 'subscription'] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  if (!supported) return null;
+
+  // Three states worth telling apart, because they need different actions:
+  // pointed here and working, pointed somewhere else (a stale deployment URL,
+  // which looks healthy on TikTok's side and delivers nothing), or absent.
+  const live = subscription.data?.pointingHere;
+  const elsewhere = !live && (subscription.data?.subscriptions?.length ?? 0) > 0;
+
+  return (
+    <Field label={t('platform.subscription')} hint={t('platform.subscriptionHint')}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge
+          className={
+            live
+              ? 'bg-emerald-100 text-emerald-700 ring-emerald-200'
+              : 'bg-amber-100 text-amber-800 ring-amber-200'
+          }
+          dot={live ? 'bg-emerald-500' : 'bg-amber-500'}
+        >
+          {subscription.isLoading
+            ? t('common.loading')
+            : live
+              ? t('platform.subscriptionLive')
+              : elsewhere
+                ? t('platform.subscriptionElsewhere')
+                : t('platform.subscriptionMissing')}
+        </Badge>
+
+        <Button variant="secondary" onClick={() => subscribe.mutate()} loading={subscribe.isPending}>
+          <Radio className="h-4 w-4" />
+          {live ? t('platform.resubscribe') : t('platform.subscribe')}
+        </Button>
+      </div>
+    </Field>
   );
 }
 
