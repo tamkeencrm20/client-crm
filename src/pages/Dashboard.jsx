@@ -20,6 +20,8 @@ import {
 } from 'recharts';
 import {
   Users2,
+  FileUp,
+  Flame,
   TrendingUp,
   Timer,
   Wallet,
@@ -52,6 +54,24 @@ export default function Dashboard() {
   const { locale, isRtl } = useLocale();
   const [range, setRange] = useState(defaultRange);
   const [branch, setBranch] = useState('');
+
+  /**
+   * A link to the leads list showing exactly what a figure counted.
+   *
+   * @param {object} [extra]  the filter that figure represents
+   * @param {boolean} [dated] carry the chosen range; false for figures that
+   *                          describe the present moment rather than a period
+   */
+  const drill = (extra = {}, dated = true) => {
+    const params = new URLSearchParams();
+    if (dated) {
+      params.set('from', range.from);
+      params.set('to', range.to);
+    }
+    if (branch) params.set('branch', branch);
+    Object.entries(extra).forEach(([k, v]) => v && params.set(k, v));
+    return `/leads?${params.toString()}`;
+  };
 
   useLiveUpdates(['dashboard', 'leads']);
 
@@ -132,14 +152,32 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <Stat Icon={Users2} label={t('dashboard.totalLeads')} value={formatNumber(o?.totalLeads, locale)} sub={`${t('dashboard.leadsToday')}: ${formatNumber(o?.leadsToday, locale)}`} tone="brand" to="/leads" />
-          <Stat Icon={GraduationCap} label={t('dashboard.enrolled')} value={formatNumber(o?.enrolled, locale)} sub={formatMoney(o?.revenue, locale)} tone="emerald" to="/leads?status=enrolled" />
-          <Stat Icon={TrendingUp} label={t('dashboard.responseRate')} value={`${o?.responseRate ?? 0}%`} sub={`${t('dashboard.withinOneHour')} ${o?.respondedWithinOneHourRate ?? 0}%`} tone="violet" />
-          <Stat Icon={Timer} label={t('dashboard.avgResponse')} value={formatMinutes(o?.avgResponseMinutes, t)} tone="amber" />
-          <Stat Icon={Wallet} label={t('dashboard.revenue')} value={formatMoney(o?.revenue, locale)} tone="gold" />
-          <Stat Icon={UserX} label={t('dashboard.unassigned')} value={formatNumber(o?.unassigned, locale)} tone={o?.unassigned > 0 ? 'rose' : 'slate'} to={leader ? '/leads?assignedTo=unassigned' : undefined} />
-          <Stat Icon={CalendarClock} label={t('dashboard.overdueFollowUps')} value={formatNumber(o?.overdueFollowUps, locale)} tone={o?.overdueFollowUps > 0 ? 'amber' : 'slate'} to="/leads?followUpDue=true" />
-          <Stat Icon={AlertTriangle} label={t('status.new')} value={formatNumber(o?.byStatus?.new, locale)} tone="sky" to="/leads?status=new" />
+          {/*
+            Every figure opens the records it was counted from — the same
+            range, the same branch. A number you cannot get behind is a
+            number nobody trusts, and one that opens a different list is
+            worse: the dashboard said twelve this month and the page showed
+            every enrolment since the centre opened.
+          */}
+          <Stat Icon={Users2} label={t('dashboard.totalLeads')} value={formatNumber(o?.totalLeads, locale)} sub={`${t('dashboard.leadsToday')}: ${formatNumber(o?.leadsToday, locale)}`} tone="brand" to={drill()} />
+          <Stat Icon={GraduationCap} label={t('dashboard.enrolled')} value={formatNumber(o?.enrolled, locale)} sub={formatMoney(o?.revenue, locale)} tone="emerald" to={drill({ status: 'enrolled' })} />
+          <Stat Icon={TrendingUp} label={t('dashboard.responseRate')} value={`${o?.responseRate ?? 0}%`} sub={`${t('dashboard.withinOneHour')} ${o?.respondedWithinOneHourRate ?? 0}%`} tone="violet" to={drill({ status: 'new' })} />
+          <Stat Icon={Timer} label={t('dashboard.avgResponse')} value={formatMinutes(o?.avgResponseMinutes, t)} tone="amber" to={drill({ sort: 'newest' })} />
+          <Stat Icon={Wallet} label={t('dashboard.revenue')} value={formatMoney(o?.revenue, locale)} tone="gold" to={drill({ status: 'enrolled' })} />
+          {/* Unassigned and overdue are counted as they stand right now, not
+              over the range, so their links deliberately carry no dates. */}
+          <Stat Icon={UserX} label={t('dashboard.unassigned')} value={formatNumber(o?.unassigned, locale)} tone={o?.unassigned > 0 ? 'rose' : 'slate'} to={leader ? drill({ assignedTo: 'unassigned' }, false) : undefined} />
+          <Stat Icon={CalendarClock} label={t('dashboard.overdueFollowUps')} value={formatNumber(o?.overdueFollowUps, locale)} tone={o?.overdueFollowUps > 0 ? 'amber' : 'slate'} to={drill({ followUpDue: 'true' }, false)} />
+          <Stat Icon={AlertTriangle} label={t('status.new')} value={formatNumber(o?.byStatus?.new, locale)} tone="sky" to={drill({ status: 'new' })} />
+
+          {/*
+            Imported lists, reported beside the pipeline and never inside it.
+            The second tile is the one that matters: how many of those old
+            records became real interest in this range, which is the only
+            way to tell whether working them pays for the time.
+          */}
+          <Stat Icon={FileUp} label={t('dashboard.imported')} value={formatNumber(o?.imported, locale)} tone="slate" to="/imported" />
+          <Stat Icon={Flame} label={t('dashboard.promotedFromImported')} value={formatNumber(o?.promotedFromImported, locale)} sub={t('dashboard.promotedHint')} tone={o?.promotedFromImported > 0 ? 'emerald' : 'slate'} to={drill({ status: 'interested' })} />
         </div>
       )}
 
@@ -197,7 +235,7 @@ export default function Dashboard() {
               return (
                 <Link
                   key={status}
-                  to={`/leads?status=${status}`}
+                  to={drill({ status })}
                   className="block rounded-lg px-1 py-0.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
                   <div className="mb-1 flex items-center justify-between text-sm">
@@ -327,7 +365,7 @@ export default function Dashboard() {
                 sources.data.byCourse.map((c) => (
                   <Link
                     key={c.key}
-                    to={`/leads?course=${encodeURIComponent(c.name)}`}
+                    to={drill({ course: c.name })}
                     className="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-slate-50"
                   >
                     <span className="truncate text-sm font-semibold text-slate-700">{c.name}</span>

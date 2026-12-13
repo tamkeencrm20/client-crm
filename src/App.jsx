@@ -64,7 +64,7 @@ export default function App() {
         <Route path="queue" element={<MyQueue />} />
         <Route path="leads" element={<Leads />} />
         <Route path="leads/:id" element={<LeadDetail />} />
-        <Route path="cold-data" element={<Leads cold />} />
+        <Route path="imported" element={<Leads cold />} />
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:phone" element={<CustomerDetail />} />
         {/* One salesperson's own analytics, reached from the leaderboard and

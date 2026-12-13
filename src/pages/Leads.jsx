@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Plus, Search, SlidersHorizontal, Shuffle, Upload, X, Users2 } from 'lucide-react';
+import { CalendarRange, Download, Plus, Search, SlidersHorizontal, Shuffle, Upload, X, Users2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -19,7 +19,7 @@ import {
   PIPELINE_ORDER,
   ROLES,
 } from '../lib/constants.js';
-import { bilingual } from '../lib/format.js';
+import { bilingual, formatDate } from '../lib/format.js';
 import { downloadLeadsWorkbook } from '../lib/exportSheet.js';
 import {
   Button,
@@ -53,6 +53,18 @@ const EMPTY_FILTERS = {
   // Only two useful values, so a toggle rather than a free date: '' and
   // 'true'. The dashboard's overdue tile links straight to the second.
   followUpDue: '',
+  /*
+    The range a dashboard figure was counted over.
+    
+    Carried in the URL so that clicking a number opens the records that
+    number was made of. Without it the dashboard said "12 enrolled this
+    month" and the list it opened showed every enrolment ever — the figure
+    and the proof of it disagreed, which is worse than not linking at all.
+    These are set by a link, not by the filter panel; the list says it is
+    limited and offers to drop it.
+  */
+  from: '',
+  to: '',
   sort: 'newest',
 };
 
@@ -151,6 +163,8 @@ export default function Leads({ cold = false }) {
     if (admin && filters.branch) p.branch = filters.branch;
     if (filters.assignedTo) p.assignedTo = filters.assignedTo;
     if (filters.followUpDue) p.followUpDue = filters.followUpDue;
+    if (filters.from) p.from = filters.from;
+    if (filters.to) p.to = filters.to;
     if (cold) p.cold = 'true';
     return p;
   }, [page, debounced, filters, admin, cold]);
@@ -161,10 +175,19 @@ export default function Leads({ cold = false }) {
     placeholderData: (prev) => prev,
   });
 
+  // Counted over the same range the list is, so the tabs and the rows agree.
+  const pipelineParams = useMemo(
+    () => ({
+      ...(cold ? { cold: 'true' } : {}),
+      ...(filters.from ? { from: filters.from } : {}),
+      ...(filters.to ? { to: filters.to } : {}),
+    }),
+    [cold, filters.from, filters.to],
+  );
+
   const pipeline = useQuery({
-    queryKey: ['leads', 'pipeline', { cold }],
-    queryFn: async () =>
-      (await api.get('/leads/stats/pipeline', { params: cold ? { cold: 'true' } : {} })).data.data,
+    queryKey: ['leads', 'pipeline', pipelineParams],
+    queryFn: async () => (await api.get('/leads/stats/pipeline', { params: pipelineParams })).data.data,
   });
 
   /**
@@ -225,10 +248,10 @@ export default function Leads({ cold = false }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
-            {t(cold ? 'coldData.title' : 'leads.title')}
+            {t(cold ? 'imported.title' : 'leads.title')}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            {t(cold ? 'coldData.subtitle' : 'leads.subtitle')}
+            {t(cold ? 'imported.subtitle' : 'leads.subtitle')}
           </p>
         </div>
 
@@ -297,6 +320,35 @@ export default function Leads({ cold = false }) {
       <Tabs tabs={statusTabs} active={filters.status} onChange={(v) => setFilter('status', v)} />
 
       {/* Filter drawer */}
+      {/*
+        A list narrowed by a dashboard link says so.
+
+        The filter panel has no date controls, so without this the range is
+        invisible: the page would look like the whole list while quietly
+        showing a slice of it, and someone would read a partial count as the
+        total. Clearing it is one click, and widens the list in place.
+      */}
+      {(filters.from || filters.to) && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-slate-600">
+            <CalendarRange className="inline h-4 w-4 text-slate-400 me-1.5" />
+            {t('leads.limitedToRange', {
+              from: formatDate(filters.from, locale),
+              to: formatDate(filters.to, locale),
+            })}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setFilters((f) => ({ ...f, from: '', to: '' }));
+              setPage(1);
+            }}
+          >
+            {t('leads.showAllDates')}
+          </Button>
+        </Card>
+      )}
+
       {showFilters && (
         <Card className="animate-fade-in p-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

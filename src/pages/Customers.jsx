@@ -53,7 +53,7 @@ export default function Customers() {
   if (customers.isError) return <ErrorState error={customers.error} onRetry={customers.refetch} />;
 
   const rows = customers.data?.data ?? [];
-  const meta = customers.data?.meta;
+  const meta = customers.data?.pagination;
 
   return (
     <div className="space-y-4">

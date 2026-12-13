@@ -86,7 +86,7 @@
     "platforms": "Ad platforms",
     "campaigns": "Campaigns",
     "customers": "Customer files",
-    "coldData": "Cold data"
+    "imported": "Imported"
   },
   "roles": {
     "admin": "Administrator",
@@ -186,7 +186,10 @@
     "toDate": "To",
     "leadsWord": "leads",
     "noAgents": "No agents in this period",
-    "searchAgent": "Search by name…"
+    "searchAgent": "Search by name…",
+    "imported": "Imported",
+    "promotedFromImported": "Became live leads",
+    "promotedHint": "From the imported lists, within the chosen range"
   },
   "leads": {
     "title": "Leads",
@@ -278,7 +281,9 @@
     "tagsHint": "Separate them with commas",
     "phoneHint": "International format, e.g. 971501234567",
     "nameRequired": "A name needs at least two characters",
-    "phoneRequired": "That phone number is too short"
+    "phoneRequired": "That phone number is too short",
+    "limitedToRange": "Showing {{from}} to {{to}}",
+    "showAllDates": "Show all dates"
   },
   "queue": {
     "title": "My queue",
@@ -683,10 +688,10 @@
     "online": "Online",
     "other": "Other"
   },
-  "coldData": {
-    "title": "Cold data",
-    "subtitle": "Old lists imported from a spreadsheet — worked separately, without burying today’s leads",
-    "badge": "Cold",
-    "promoted": "Moved out of cold data"
+  "imported": {
+    "title": "Imported leads",
+    "subtitle": "Uploaded from a spreadsheet — worked separately, and moved to the main list the moment one shows interest",
+    "badge": "Imported",
+    "promoted": "Moved out of the imported list"
   }
 }
