@@ -20,12 +20,13 @@ import {
   Wallet,
   Megaphone,
   Globe,
+  Pencil,
 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { useAssignableAgents } from '../hooks/useReferenceData.js';
+import { useAssignableAgents, useBranches } from '../hooks/useReferenceData.js';
 import {
   ACTIVITY_TYPES,
   CALL_OUTCOMES,
@@ -75,6 +76,7 @@ export default function LeadDetail() {
 
   const leader = isLeader(user);
   const canEdit = canEditLeads(user);
+  const [editOpen, setEditOpen] = useState(false);
   const Back = isRtl ? ArrowRight : ArrowLeft;
 
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -177,6 +179,10 @@ export default function LeadDetail() {
               <Button variant="secondary" onClick={() => setActivityOpen(true)}>
                 <MessageSquarePlus className="h-4 w-4" />
                 {t('leads.logActivity')}
+              </Button>
+              <Button variant="secondary" onClick={() => setEditOpen(true)}>
+                <Pencil className="h-4 w-4" />
+                {t('leads.editDetails')}
               </Button>
             </>
           )}
@@ -398,6 +404,7 @@ export default function LeadDetail() {
       {canEdit && (
         <>
           <StatusModal open={statusOpen} onClose={() => setStatusOpen(false)} lead={lead} allowed={allowedNext} onDone={invalidate} />
+          <EditModal open={editOpen} onClose={() => setEditOpen(false)} lead={lead} onDone={invalidate} />
           <ActivityModal open={activityOpen} onClose={() => setActivityOpen(false)} leadId={id} onDone={invalidate} />
         </>
       )}
@@ -553,6 +560,151 @@ function StatusModal({ open, onClose, lead, allowed, onDone }) {
 
         <Field label={t('leads.note')} hint={t('common.optional')}>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+        </Field>
+      </form>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Edit the record
+// ---------------------------------------------------------------------------
+
+/**
+ * Correct a lead's own details, whatever put it here.
+ *
+ * Deliberately not restricted by origin. A number typed wrong into a
+ * spreadsheet and a number mistyped by someone on their phone are the same
+ * problem, and an imported record that cannot be fixed is one an agent works
+ * around instead — in a notebook, where nobody else can see it.
+ *
+ * Status, assignment and follow-up are not here: each has its own action with
+ * its own rules and its own entry in the history, and folding them into a
+ * general edit form would let someone close a sale by typing in a box.
+ */
+function EditModal({ open, onClose, lead, onDone }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const branches = useBranches();
+  const isAdmin = user?.role === 'admin';
+
+  const [form, setForm] = useState(() => ({
+    fullName: lead.fullName ?? '',
+    phone: lead.phone ?? '',
+    email: lead.email ?? '',
+    courseRaw: lead.courseRaw ?? '',
+    countryRaw: lead.countryRaw ?? '',
+    branch: lead.branch?._id ?? lead.branch ?? '',
+    tags: (lead.tags ?? []).join(', '),
+  }));
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const mutate = useMutation({
+    mutationFn: (payload) => api.patch(`/leads/${lead._id}`, payload),
+    onSuccess: () => {
+      toast.success(t('leads.detailsSaved'));
+      qc.invalidateQueries({ queryKey: ['leads', 'detail', lead._id] });
+      onDone();
+      onClose();
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const submit = (e) => {
+    e.preventDefault();
+
+    // Only what actually changed. Sending the whole form back would rewrite
+    // every field on every save, so an edit to a name would show up in the
+    // history as an edit to everything.
+    const payload = {};
+    const original = {
+      fullName: lead.fullName ?? '',
+      phone: lead.phone ?? '',
+      email: lead.email ?? '',
+      courseRaw: lead.courseRaw ?? '',
+      countryRaw: lead.countryRaw ?? '',
+      branch: lead.branch?._id ?? lead.branch ?? '',
+    };
+    for (const key of Object.keys(original)) {
+      if (form[key].trim() !== String(original[key])) payload[key] = form[key].trim();
+    }
+    const tags = form.tags.split(',').map((x) => x.trim()).filter(Boolean);
+    if (tags.join(',') !== (lead.tags ?? []).join(',')) payload.tags = tags;
+
+    if (Object.keys(payload).length === 0) {
+      onClose();
+      return;
+    }
+    if (payload.fullName !== undefined && payload.fullName.length < 2) {
+      toast.error(t('leads.nameRequired'));
+      return;
+    }
+    if (payload.phone !== undefined && payload.phone.length < 6) {
+      toast.error(t('leads.phoneRequired'));
+      return;
+    }
+    mutate.mutate(payload);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('leads.editDetails')}
+      footer={
+        <>
+          <Button variant="secondary" type="button" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button form="edit-form" type="submit" loading={mutate.isPending}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <form id="edit-form" onSubmit={submit} className="space-y-4">
+        <Field label={t('leads.fullName')} required>
+          <Input value={form.fullName} onChange={set('fullName')} />
+        </Field>
+
+        <Field label={t('leads.phone')} required hint={t('leads.phoneHint')}>
+          <Input value={form.phone} onChange={set('phone')} dir="ltr" className="text-start" />
+        </Field>
+
+        <Field label={t('leads.email')} hint={t('common.optional')}>
+          <Input type="email" value={form.email} onChange={set('email')} dir="ltr" className="text-start" />
+        </Field>
+
+        <Field label={t('leads.course')} hint={t('common.optional')}>
+          <Input value={form.courseRaw} onChange={set('courseRaw')} />
+        </Field>
+
+        <Field label={t('leads.country')} hint={t('common.optional')}>
+          <Input value={form.countryRaw} onChange={set('countryRaw')} />
+        </Field>
+
+        {/* Moving a lead between branches reassigns who is responsible for
+            it, so it stays an admin decision — shown read-only to everyone
+            else rather than hidden, which only raises the same question. */}
+        <Field
+          label={t('leads.branch')}
+          hint={isAdmin ? t('common.optional') : t('leads.branchAdminOnly')}
+        >
+          <Select value={form.branch} onChange={set('branch')} disabled={!isAdmin}>
+            <option value="">{t('leads.noBranch')}</option>
+            {(branches.data ?? []).map((b) => (
+              <option key={b._id} value={b._id}>
+                {bilingual(b.name)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label={t('leads.tags')} hint={t('leads.tagsHint')}>
+          <Input value={form.tags} onChange={set('tags')} />
         </Field>
       </form>
     </Modal>

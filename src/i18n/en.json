@@ -268,7 +268,15 @@
     "pauseDistributionHint": "New leads stop being handed out, and late ones stop being taken off agents. They keep arriving and wait in the unassigned queue.",
     "resumeDistributionHint": "Automatic assignment and late hand-overs resume, and the queue is released.",
     "distributionPaused": "Distribution paused — new leads wait in the unassigned queue",
-    "distributionResumed": "Distribution resumed"
+    "distributionResumed": "Distribution resumed",
+    "editDetails": "Edit details",
+    "detailsSaved": "Details saved",
+    "branchAdminOnly": "Only an admin can move a lead to another branch",
+    "noBranch": "No branch",
+    "tagsHint": "Separate them with commas",
+    "phoneHint": "International format, e.g. 971501234567",
+    "nameRequired": "A name needs at least two characters",
+    "phoneRequired": "That phone number is too short"
   },
   "queue": {
     "title": "My queue",
