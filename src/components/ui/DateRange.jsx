@@ -7,6 +7,7 @@ import { useLocale } from '../../context/LocaleContext.jsx';
 import { formatDate, formatDay } from '../../lib/format.js';
 
 import { cx } from './index.jsx';
+import { daysAgo, lastMonth, startOfThisMonth, today } from '../../lib/day.js';
 
 /**
  * Pick any two dates, or one of the periods people actually ask for.
@@ -50,19 +51,20 @@ export default function DateRange({ value, onChange, className }) {
     };
   }, [open]);
 
-  const today = dayjs().format('YYYY-MM-DD');
+  // Every preset is reckoned in the centre's timezone. "Today" from a laptop
+  // in another country used to mean that laptop's today: at 22:00 in New York
+  // it is already tomorrow in Dubai, so the button asked for the wrong day
+  // and the person reading it had no way to tell.
+  const end = today();
+  const previousMonth = lastMonth();
 
   const presets = [
-    { key: 'today', from: today, to: today },
-    { key: 'range7', from: dayjs().subtract(6, 'day').format('YYYY-MM-DD'), to: today },
-    { key: 'range30', from: dayjs().subtract(29, 'day').format('YYYY-MM-DD'), to: today },
-    { key: 'thisMonth', from: dayjs().startOf('month').format('YYYY-MM-DD'), to: today },
-    {
-      key: 'lastMonth',
-      from: dayjs().subtract(1, 'month').startOf('month').format('YYYY-MM-DD'),
-      to: dayjs().subtract(1, 'month').endOf('month').format('YYYY-MM-DD'),
-    },
-    { key: 'range90', from: dayjs().subtract(89, 'day').format('YYYY-MM-DD'), to: today },
+    { key: 'today', from: end, to: end },
+    { key: 'range7', from: daysAgo(6), to: end },
+    { key: 'range30', from: daysAgo(29), to: end },
+    { key: 'thisMonth', from: startOfThisMonth(), to: end },
+    { key: 'lastMonth', from: previousMonth.from, to: previousMonth.to },
+    { key: 'range90', from: daysAgo(89), to: end },
   ];
 
   const active = presets.find((p) => p.from === value.from && p.to === value.to);

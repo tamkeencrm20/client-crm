@@ -17,6 +17,7 @@ import { bilingual, formatDate, formatDay, formatMoney, formatNumber, formatPhon
 import { downloadAgentWorkbook } from '../lib/agentWorkbook.js';
 import DateRange from '../components/ui/DateRange.jsx';
 import { Badge, Button, Card, CardHeader, EmptyState, LoadingBlock } from '../components/ui/index.jsx';
+import { daysAgo, today } from '../lib/day.js';
 
 /**
  * One salesperson's own page.
@@ -36,15 +37,17 @@ export default function AgentDetail() {
   // picker's own shape in state is what lets it recognise "last 30 days" as
   // one of its presets rather than showing a hand-typed range back at you.
   const [range, setRange] = useState(() => ({
-    from: dayjs().subtract(29, 'day').format('YYYY-MM-DD'),
-    to: dayjs().format('YYYY-MM-DD'),
+    from: daysAgo(29),
+    to: today(),
   }));
   const [exporting, setExporting] = useState(false);
 
   // Inclusive of both end days, the way the person picking them means it.
   const params = {
-    from: dayjs(range.from).startOf('day').toISOString(),
-    to: dayjs(range.to).endOf('day').toISOString(),
+    // Sent as plain dates. The server snaps both ends in the centre's
+    // timezone, so the answer does not depend on where this browser is.
+    from: range.from,
+    to: range.to,
   };
 
   const { data, isLoading, isError, error } = useQuery({

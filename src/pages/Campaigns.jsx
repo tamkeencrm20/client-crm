@@ -32,11 +32,12 @@ import {
   cx,
 } from '../components/ui/index.jsx';
 import DateRange from '../components/ui/DateRange.jsx';
+import { daysAgo, today } from '../lib/day.js';
 
 /** Last thirty days, the period most questions are asked about. */
 const defaultRange = () => ({
-  from: dayjs().subtract(29, 'day').format('YYYY-MM-DD'),
-  to: dayjs().format('YYYY-MM-DD'),
+  from: daysAgo(29),
+  to: today(),
 });
 
 /**
@@ -67,8 +68,10 @@ export default function Campaigns() {
   const network = query.get('network') ?? undefined;
 
   const params = {
-    from: dayjs(range.from).startOf('day').toISOString(),
-    to: dayjs(range.to).endOf('day').toISOString(),
+    // Sent as plain dates. The server snaps both ends in the centre's
+    // timezone, so the answer does not depend on where this browser is.
+    from: range.from,
+    to: range.to,
     ...(admin && branch ? { branch } : {}),
   };
 
