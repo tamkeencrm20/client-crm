@@ -19,6 +19,7 @@ import {
   cx,
 } from '../components/ui/index.jsx';
 import PushNotifications from '../components/settings/PushNotifications.jsx';
+import BackfillImported from '../components/settings/BackfillImported.jsx';
 import { LOCALES } from '../i18n/index.js';
 
 export default function Settings() {
@@ -47,6 +48,7 @@ export default function Settings() {
       </div>
 
       {admin && <MetaCard />}
+      {admin && <BackfillImported />}
     </div>
   );
 }

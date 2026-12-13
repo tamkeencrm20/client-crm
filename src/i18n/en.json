@@ -699,5 +699,19 @@
     "subtitle": "Uploaded from a spreadsheet — worked separately, and moved to the main list the moment one shows interest",
     "badge": "Imported",
     "promoted": "Moved out of the imported list"
+  },
+  "backfill": {
+    "title": "Move the older uploads",
+    "subtitle": "Customers uploaded from a spreadsheet before this change are still in the main lead list",
+    "rule": "Only leads nobody has rung move — still marked new, with no attempt recorded. Anyone sales has started a conversation with stays where they are.",
+    "count": "Count first",
+    "apply": "Move them",
+    "imported": "Imported in total",
+    "withoutFlag": "Still in the main list",
+    "wouldMove": "Would move",
+    "moved": "Moved",
+    "alreadyRung": "New but already rung",
+    "confirm": "To confirm: {{count}} leads will move to the imported page.",
+    "done": "{{count}} leads moved"
   }
 }
