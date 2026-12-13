@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useBranches } from '../../hooks/useReferenceData.js';
-import { isAdmin, isLeader, isMediaBuyer, IMPORT_COLUMNS, IMPORT_MAX_ROWS } from '../../lib/constants.js';
+import { isAdmin, isLeader, isMediaBuyer, IMPORT_COLUMNS, IMPORT_MAX_ROWS, LEAD_SOURCES } from '../../lib/constants.js';
 import { bilingual, formatNumber } from '../../lib/format.js';
 import { Badge, Button, Field, LoadingBlock, Modal, Select, cx } from '../ui/index.jsx';
 
@@ -61,6 +61,16 @@ export default function ImportModal({ open, onClose }) {
    * to release at a pace the team can answer.
    */
   const [distribute, setDistribute] = useState(false);
+
+  /*
+    Where these people came from.
+
+    Blank means "a spreadsheet", which is the honest answer when nobody
+    knows and a useless one when somebody does: walk-ins typed up at
+    reception used to vanish into the same bucket as a list bought at an
+    exhibition, so no channel report ever counted them.
+  */
+  const [source, setSource] = useState('');
 
   const admin = isAdmin(user);
   const { data: branches } = useBranches();
@@ -152,6 +162,7 @@ export default function ImportModal({ open, onClose }) {
       api.post('/leads/import', {
         rows,
         ...(admin && branch ? { branch } : {}),
+        ...(source ? { source } : {}),
         dryRun,
         distribute,
       }),
@@ -349,6 +360,17 @@ export default function ImportModal({ open, onClose }) {
                 </Select>
               </Field>
             )}
+            <Field label={t('import.source')} hint={t('import.sourceHint')}>
+              <Select value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="">{t('import.sourceDefault')}</option>
+                {LEAD_SOURCES.filter((v) => v !== 'import').map((v) => (
+                  <option key={v} value={v}>
+                    {t(`source.${v}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
             <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-800">
               {t(`import.${ownershipKey}`)}
             </p>

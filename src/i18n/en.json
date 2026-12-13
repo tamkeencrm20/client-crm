@@ -505,7 +505,10 @@
     "handledBy": "handled by {{name}}",
     "distributeNow": "Hand these to agents now",
     "distributeOnHint": "Agents receive them immediately. Fine for a short list — a large file buries the team and nothing gets priority.",
-    "distributeOffHint": "They wait in the unassigned queue for you to release in batches. The safer choice for a large file."
+    "distributeOffHint": "They wait in the unassigned queue for you to release in batches. The safer choice for a large file.",
+    "source": "Data source",
+    "sourceHint": "Recorded on every row, so these appear in channel reporting instead of all landing under “import”",
+    "sourceDefault": "Import (unspecified)"
   },
   "update": {
     "ready": "A new version is ready",
