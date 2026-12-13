@@ -6,6 +6,7 @@ import { ArrowLeft, GraduationCap, Plus, Receipt, Trash2, Wallet } from 'lucide-
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
+import { useBranches } from '../hooks/useReferenceData.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { canEditLeads, STATUS_STYLES } from '../lib/constants.js';
 import { bilingual, formatDate, formatMoney, formatPhone } from '../lib/format.js';
@@ -39,6 +40,7 @@ export default function CustomerDetail() {
   const { locale } = useLocale();
   const { user } = useAuth();
   const [payOpen, setPayOpen] = useState(false);
+  const [enrolOpen, setEnrolOpen] = useState(false);
 
   const customer = useQuery({
     queryKey: ['customers', 'detail', phone],
@@ -83,7 +85,18 @@ export default function CustomerDetail() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title={t('customers.registrationsLabel')} subtitle={t('customers.registrationsHint')} />
+          <CardHeader
+            title={t('customers.registrationsLabel')}
+            subtitle={t('customers.registrationsHint')}
+            action={
+              canRecord ? (
+                <Button variant="secondary" onClick={() => setEnrolOpen(true)}>
+                  <Plus className="h-4 w-4" />
+                  {t('customers.addRegistration')}
+                </Button>
+              ) : null
+            }
+          />
           <ul className="divide-y divide-slate-100">
             {c.registrations.map((r) => (
               <li key={r._id}>
@@ -136,7 +149,15 @@ export default function CustomerDetail() {
       </div>
 
       {canRecord && (
-        <PaymentModal open={payOpen} onClose={() => setPayOpen(false)} customer={c} phone={phone} />
+        <>
+          <PaymentModal open={payOpen} onClose={() => setPayOpen(false)} customer={c} phone={phone} />
+          <RegistrationModal
+            open={enrolOpen}
+            onClose={() => setEnrolOpen(false)}
+            customer={c}
+            phone={phone}
+          />
+        </>
       )}
     </div>
   );
@@ -291,6 +312,99 @@ function PaymentModal({ open, onClose, customer, phone }) {
 
         <Field label={t('leads.note')} hint={t('common.optional')}>
           <Textarea rows={2} value={form.note} onChange={set('note')} />
+        </Field>
+      </form>
+    </Modal>
+  );
+}
+
+/**
+ * Another diploma for someone already here.
+ *
+ * A repeated phone number is refused everywhere else, and should be: two
+ * agents ringing one person is how a centre loses them. This is the one
+ * place it is deliberate rather than accidental — their existing
+ * registrations are on the screen behind this form, so whoever opens it can
+ * already see what they are adding to.
+ */
+function RegistrationModal({ open, onClose, customer, phone }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const { data: branches } = useBranches();
+
+  const [form, setForm] = useState({
+    courseRaw: '',
+    branch: customer.registrations[0]?.branch?._id ?? '',
+    dealValue: '',
+  });
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const mutate = useMutation({
+    mutationFn: (payload) => api.post('/leads', payload),
+    onSuccess: () => {
+      toast.success(t('customers.registrationAdded'));
+      qc.invalidateQueries({ queryKey: ['customers', 'detail', phone] });
+      qc.invalidateQueries({ queryKey: ['leads'] });
+      onClose();
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!form.courseRaw.trim() || !form.branch) return;
+    mutate.mutate({
+      fullName: customer.fullName,
+      phone: customer.phone,
+      email: customer.email || undefined,
+      courseRaw: form.courseRaw.trim(),
+      branch: form.branch,
+      dealValue: form.dealValue ? Number(form.dealValue) : undefined,
+      source: 'walk_in',
+      // Says out loud that the repeated number is the point.
+      anotherRegistration: true,
+    });
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('customers.addRegistration')}
+      footer={
+        <>
+          <Button variant="secondary" type="button" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button form="registration-form" type="submit" loading={mutate.isPending}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <form id="registration-form" onSubmit={submit} className="space-y-4">
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          {t('customers.addRegistrationHint', { name: customer.fullName })}
+        </p>
+
+        <Field label={t('leads.course')} required>
+          <Input value={form.courseRaw} onChange={set('courseRaw')} />
+        </Field>
+
+        <Field label={t('leads.branch')} required>
+          <Select value={form.branch} onChange={set('branch')}>
+            <option value="">{t('common.select')}</option>
+            {(branches ?? []).map((b) => (
+              <option key={b._id} value={b._id}>
+                {bilingual(b.name)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label={t('leads.dealValue')} hint={t('common.optional')}>
+          <Input type="number" step="0.01" dir="ltr" className="text-start" value={form.dealValue} onChange={set('dealValue')} />
         </Field>
       </form>
     </Modal>

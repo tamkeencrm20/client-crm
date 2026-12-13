@@ -681,7 +681,10 @@
     "paidAt": "Date paid",
     "paidAtHint": "When the money arrived, not when it was typed in",
     "reference": "Reference",
-    "generalEnquiry": "General enquiry"
+    "generalEnquiry": "General enquiry",
+    "addRegistration": "Add a registration",
+    "addRegistrationHint": "A new registration for {{name}} on the same number — for a second diploma",
+    "registrationAdded": "Registration added"
   },
   "paymentMethod": {
     "cash": "Cash",

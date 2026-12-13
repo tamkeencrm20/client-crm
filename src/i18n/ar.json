@@ -681,7 +681,10 @@
     "paidAt": "تاريخ الدفع",
     "paidAtHint": "يوم ما وصلت الفلوس، مش يوم ما سجّلتها",
     "reference": "رقم مرجعي",
-    "generalEnquiry": "استفسار عام"
+    "generalEnquiry": "استفسار عام",
+    "addRegistration": "أضف تسجيل",
+    "addRegistrationHint": "تسجيل جديد لـ {{name}} بنفس رقمه — للدبلومة التانية",
+    "registrationAdded": "اتضاف التسجيل"
   },
   "paymentMethod": {
     "cash": "كاش",
