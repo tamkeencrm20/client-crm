@@ -85,7 +85,8 @@
     "profile": "Profile",
     "platforms": "Ad platforms",
     "campaigns": "Campaigns",
-    "customers": "Customer files"
+    "customers": "Customer files",
+    "coldData": "Cold data"
   },
   "roles": {
     "admin": "Administrator",
@@ -681,5 +682,11 @@
     "cheque": "Cheque",
     "online": "Online",
     "other": "Other"
+  },
+  "coldData": {
+    "title": "Cold data",
+    "subtitle": "Old lists imported from a spreadsheet — worked separately, without burying today’s leads",
+    "badge": "Cold",
+    "promoted": "Moved out of cold data"
   }
 }

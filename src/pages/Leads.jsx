@@ -56,7 +56,15 @@ const EMPTY_FILTERS = {
   sort: 'newest',
 };
 
-export default function Leads() {
+/**
+ * The lead list, and — with `cold` — the same list over the cold pile.
+ *
+ * One component rather than two pages. Everything that makes this screen
+ * useful (the filters, the export that matches them, the pipeline counts,
+ * the table) applies equally to an imported list; a copy would be four
+ * hundred lines that drift apart the first time either is changed.
+ */
+export default function Leads({ cold = false }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { locale } = useLocale();
@@ -116,6 +124,12 @@ export default function Leads() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromUrl]);
 
+  // Moving between the fresh list and the cold one is a different list, not
+  // page 3 of the same one.
+  useEffect(() => {
+    setPage(1);
+  }, [cold]);
+
   // Typing should not fire a request per keystroke.
   useEffect(() => {
     const id = setTimeout(() => {
@@ -137,8 +151,9 @@ export default function Leads() {
     if (admin && filters.branch) p.branch = filters.branch;
     if (filters.assignedTo) p.assignedTo = filters.assignedTo;
     if (filters.followUpDue) p.followUpDue = filters.followUpDue;
+    if (cold) p.cold = 'true';
     return p;
-  }, [page, debounced, filters, admin]);
+  }, [page, debounced, filters, admin, cold]);
 
   const leads = useQuery({
     queryKey: ['leads', 'list', params],
@@ -147,8 +162,9 @@ export default function Leads() {
   });
 
   const pipeline = useQuery({
-    queryKey: ['leads', 'pipeline'],
-    queryFn: async () => (await api.get('/leads/stats/pipeline')).data.data,
+    queryKey: ['leads', 'pipeline', { cold }],
+    queryFn: async () =>
+      (await api.get('/leads/stats/pipeline', { params: cold ? { cold: 'true' } : {} })).data.data,
   });
 
   /**
@@ -208,8 +224,12 @@ export default function Leads() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{t('leads.title')}</h1>
-          <p className="mt-1 text-sm text-slate-500">{t('leads.subtitle')}</p>
+          <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
+            {t(cold ? 'coldData.title' : 'leads.title')}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {t(cold ? 'coldData.subtitle' : 'leads.subtitle')}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
