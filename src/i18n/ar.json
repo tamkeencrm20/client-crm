@@ -84,7 +84,8 @@
     "settings": "الإعدادات",
     "profile": "الملف الشخصي",
     "platforms": "المنصات الإعلانية",
-    "campaigns": "الحملات"
+    "campaigns": "الحملات",
+    "customers": "ملفات العملاء"
   },
   "roles": {
     "admin": "الإدارة العليا",
@@ -638,5 +639,47 @@
     "date": "التاريخ",
     "leadsCount": "عدد العملاء",
     "reportDone": "تم تنزيل تقرير {{name}}"
+  },
+  "customers": {
+    "title": "ملفات العملاء",
+    "subtitle": "كل عميل بكل تسجيلاته ومدفوعاته في مكان واحد",
+    "searchPlaceholder": "ابحث بالاسم أو رقم الموبايل",
+    "sortRecent": "الأحدث نشاطاً",
+    "sortRegistrations": "الأكثر تسجيلاً",
+    "sortPaid": "الأكثر دفعاً",
+    "none": "مفيش عملاء",
+    "noneHint": "أول ما يوصل عميل برقم موبايل هيظهر هنا",
+    "registrationCount": "{{count}} تسجيل",
+    "outstanding": "المتبقّي",
+    "since": "عميل من",
+    "backToList": "رجوع لملفات العملاء",
+    "registrationsLabel": "التسجيلات",
+    "registrationsHint": "كل دبلومة سجّل فيها، وفرعها",
+    "enrolled": "تم التسجيل",
+    "paid": "المدفوع",
+    "payments": "المدفوعات",
+    "paymentsHint": "الفلوس اللي وصلت فعلاً — الأقساط سطر لكل قسط",
+    "recordPayment": "سجّل دفعة",
+    "noPayments": "مفيش مدفوعات",
+    "noPaymentsHint": "سجّل أول دفعة لما توصل",
+    "paymentRecorded": "اتسجّلت الدفعة",
+    "paymentDeleted": "اتمسحت الدفعة",
+    "againstRegistration": "على أنهي تسجيل",
+    "amount": "المبلغ",
+    "amountHint": "بالسالب يعني استرداد أو خصم",
+    "amountRequired": "لازم مبلغ",
+    "method": "طريقة الدفع",
+    "paidAt": "تاريخ الدفع",
+    "paidAtHint": "يوم ما وصلت الفلوس، مش يوم ما سجّلتها",
+    "reference": "رقم مرجعي",
+    "generalEnquiry": "استفسار عام"
+  },
+  "paymentMethod": {
+    "cash": "كاش",
+    "card": "بطاقة",
+    "bank_transfer": "تحويل بنكي",
+    "cheque": "شيك",
+    "online": "أونلاين",
+    "other": "أخرى"
   }
 }

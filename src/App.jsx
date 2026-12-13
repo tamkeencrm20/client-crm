@@ -8,6 +8,8 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import MyQueue from './pages/MyQueue.jsx';
 import Leads from './pages/Leads.jsx';
+import Customers from './pages/Customers.jsx';
+import CustomerDetail from './pages/CustomerDetail.jsx';
 import LeadDetail from './pages/LeadDetail.jsx';
 import AgentDetail from './pages/AgentDetail.jsx';
 import Team from './pages/Team.jsx';
@@ -62,6 +64,8 @@ export default function App() {
         <Route path="queue" element={<MyQueue />} />
         <Route path="leads" element={<Leads />} />
         <Route path="leads/:id" element={<LeadDetail />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/:phone" element={<CustomerDetail />} />
         {/* One salesperson's own analytics, reached from the leaderboard and
             from the team directory. Gated like the API behind it, which
             answers a salesperson with a 403: without this they would reach a
