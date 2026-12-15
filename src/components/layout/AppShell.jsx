@@ -33,13 +33,13 @@ import api from '../../lib/api.js';
 /** Nav entries, each gated by the roles allowed to see it. */
 const NAV = [
   { to: '/', key: 'dashboard', Icon: LayoutDashboard, end: true },
-  { to: '/queue', key: 'myQueue', Icon: ListChecks, roles: [ROLES.AGENT, ROLES.TEAM_LEADER] },
+  { to: '/queue', key: 'myQueue', Icon: ListChecks, roles: [ROLES.AGENT] },
   { to: '/leads', key: 'leads', Icon: Users2 },
   { to: '/imported', key: 'imported', Icon: FileUp },
   { to: '/customers', key: 'customers', Icon: IdCard },
-  { to: '/campaigns', key: 'campaigns', Icon: Megaphone, roles: [ROLES.MEDIA_BUYER, ROLES.TEAM_LEADER, ROLES.ADMIN] },
+  { to: '/campaigns', key: 'campaigns', Icon: Megaphone, roles: [ROLES.MEDIA_BUYER, ROLES.ADMIN] },
   { to: '/platforms', key: 'platforms', Icon: RadioIcon, roles: [ROLES.MEDIA_BUYER, ROLES.ADMIN] },
-  { to: '/team', key: 'team', Icon: UserCircle2, roles: [ROLES.TEAM_LEADER, ROLES.MEDIA_BUYER, ROLES.ADMIN] },
+  { to: '/team', key: 'team', Icon: UserCircle2, roles: [ROLES.MEDIA_BUYER, ROLES.ADMIN] },
   { to: '/branches', key: 'branches', Icon: Building2, roles: [ROLES.ADMIN] },
   { to: '/settings', key: 'settings', Icon: Settings },
 ];

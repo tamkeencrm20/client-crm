@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Users2, Wallet } from 'lucide-react';
+import { Search, Users2 } from 'lucide-react';
 import api from '../lib/api.js';
 import { useLocale } from '../context/LocaleContext.jsx';
-import { bilingual, formatDate, formatMoney, formatNumber, formatPhone } from '../lib/format.js';
+import { bilingual, formatDate, formatNumber, formatPhone } from '../lib/format.js';
 import {
   Badge,
   Card,
@@ -22,8 +22,8 @@ import {
  *
  * The leads list answers "what came in"; this answers "who are they". Someone
  * who took a diploma in Ajman and another in Dubai is two rows there and one
- * row here, which is the only view in which "what has this person paid us"
- * is a question with an answer.
+ * row here, which is the only view in which "what has this person taken from
+ * us" is a question with an answer.
  */
 export default function Customers() {
   const { t } = useTranslation();
@@ -86,7 +86,6 @@ export default function Customers() {
           >
             <option value="recent">{t('customers.sortRecent')}</option>
             <option value="registrations">{t('customers.sortRegistrations')}</option>
-            <option value="paid">{t('customers.sortPaid')}</option>
           </select>
         </div>
       </Card>
@@ -117,21 +116,7 @@ export default function Customers() {
                 ))}
               </div>
 
-              {(c.paid !== 0 || c.outstanding !== 0) && (
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                  <span className="text-slate-500">
-                    <Wallet className="inline h-3.5 w-3.5 me-1" />
-                    {formatMoney(c.paid, locale)}
-                  </span>
-                  {c.outstanding > 0 && (
-                    <span className="font-bold text-amber-700">
-                      {t('customers.outstanding')}: {formatMoney(c.outstanding, locale)}
-                    </span>
-                  )}
-                </div>
-              )}
-
-              <p className="mt-2 text-[11px] text-slate-400">
+              <p className="mt-3 text-[11px] text-slate-400">
                 {t('customers.since')} {formatDate(c.firstSeenAt, locale)}
               </p>
             </Link>

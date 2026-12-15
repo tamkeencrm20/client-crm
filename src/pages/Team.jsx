@@ -74,13 +74,11 @@ export default function Team() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
-  // Media buyers report to the administration, not to a branch's team leader,
-  // so a leader gets neither the tab nor the rows behind it. A media buyer
-  // does see the leaders, because they are the ones who appoint them.
+  // Media buyers report to the administration, so only an admin gets the
+  // tab for them and the rows behind it.
   const roleTabs = [
     { value: '', label: t('common.all') },
     { value: ROLES.AGENT, label: t('roles.agent') },
-    { value: ROLES.TEAM_LEADER, label: t('roles.team_leader') },
     ...(admin
       ? [
           { value: ROLES.MEDIA_BUYER, label: t('roles.media_buyer') },
@@ -359,7 +357,6 @@ function UserFormModal({ open, target, onClose }) {
             disabled={!admin && !(buyer && isNew)}
           >
             <option value={ROLES.AGENT}>{t('roles.agent')}</option>
-            {(admin || (buyer && isNew)) && <option value={ROLES.TEAM_LEADER}>{t('roles.team_leader')}</option>}
             {admin && <option value={ROLES.MEDIA_BUYER}>{t('roles.media_buyer')}</option>}
             {admin && <option value={ROLES.ADMIN}>{t('roles.admin')}</option>}
           </Select>

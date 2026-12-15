@@ -5,18 +5,24 @@
 
 export const ROLES = {
   ADMIN: 'admin',
-  TEAM_LEADER: 'team_leader',
   MEDIA_BUYER: 'media_buyer',
   AGENT: 'agent',
 };
 
-export const ROLE_RANK = { agent: 1, media_buyer: 2, team_leader: 3, admin: 4 };
+export const ROLE_RANK = { agent: 1, media_buyer: 2, admin: 3 };
 
 export const isAdmin = (user) => user?.role === ROLES.ADMIN;
 export const isMediaBuyer = (user) => user?.role === ROLES.MEDIA_BUYER;
 
-/** Team leaders and admins: the roles that own the sales team and the pipeline. */
-export const isLeader = (user) => ROLE_RANK[user?.role] >= ROLE_RANK.team_leader;
+/**
+ * Who owns the sales team and the pipeline.
+ *
+ * This was team leaders and admins. With that rank gone from the centre,
+ * nobody sits between a branch and the administration, so it is the admins.
+ * Kept as its own name rather than folded into isAdmin, because the two ask
+ * different questions and only one of them is about seniority.
+ */
+export const isLeader = (user) => isAdmin(user);
 
 /** Everyone who reads a whole branch rather than a personal list. */
 export const seesBranch = (user) => ROLE_RANK[user?.role] >= ROLE_RANK.media_buyer;
@@ -27,7 +33,7 @@ export const managesPlatforms = (user) => isMediaBuyer(user) || isAdmin(user);
 /**
  * Who may release the unassigned queue to the sales rotation.
  *
- * Leaders, plus the media buyer: pausing distribution is theirs, so
+ * Admins, plus the media buyer: pausing distribution is theirs, so
  * resuming it has to be too. Handing the queue out picks nobody — the
  * rotation does that — so it does not breach the rule that keeps a media
  * buyer from grading the traffic they bought.

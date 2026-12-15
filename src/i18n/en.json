@@ -90,7 +90,6 @@
   },
   "roles": {
     "admin": "Administrator",
-    "team_leader": "Team leader",
     "agent": "Sales agent",
     "media_buyer": "Media buyer"
   },
@@ -651,48 +650,23 @@
   },
   "customers": {
     "title": "Customer files",
-    "subtitle": "Every customer, with all their registrations and payments in one place",
+    "subtitle": "Every customer, with every diploma they took, in one place",
     "searchPlaceholder": "Search by name or phone",
     "sortRecent": "Most recent",
     "sortRegistrations": "Most registrations",
-    "sortPaid": "Most paid",
     "none": "No customers yet",
     "noneHint": "They appear here as soon as a lead arrives with a phone number",
     "registrationCount": "{{count}} registration",
-    "outstanding": "Outstanding",
     "since": "Customer since",
     "backToList": "Back to customer files",
     "registrationsLabel": "Registrations",
-    "registrationsHint": "Each diploma they took, and its branch",
+    "registrationsHint": "Every diploma they enrolled in, and at which branch",
     "enrolled": "Enrolled",
-    "paid": "Paid",
-    "payments": "Payments",
-    "paymentsHint": "Money actually received — one line per instalment",
-    "recordPayment": "Record a payment",
-    "noPayments": "No payments",
-    "noPaymentsHint": "Record the first one when it arrives",
-    "paymentRecorded": "Payment recorded",
-    "paymentDeleted": "Payment deleted",
-    "againstRegistration": "Against which registration",
-    "amount": "Amount",
-    "amountHint": "A negative amount is a refund or a discount",
-    "amountRequired": "An amount is required",
-    "method": "Method",
-    "paidAt": "Date paid",
-    "paidAtHint": "When the money arrived, not when it was typed in",
-    "reference": "Reference",
     "generalEnquiry": "General enquiry",
     "addRegistration": "Add a registration",
     "addRegistrationHint": "A new registration for {{name}} on the same number — for a second diploma",
-    "registrationAdded": "Registration added"
-  },
-  "paymentMethod": {
-    "cash": "Cash",
-    "card": "Card",
-    "bank_transfer": "Bank transfer",
-    "cheque": "Cheque",
-    "online": "Online",
-    "other": "Other"
+    "registrationAdded": "Registration added",
+    "diplomas": "Diplomas"
   },
   "imported": {
     "title": "Imported leads",
@@ -703,15 +677,25 @@
   "backfill": {
     "title": "Move the older uploads",
     "subtitle": "Customers uploaded from a spreadsheet before this change are still in the main lead list",
-    "rule": "Only leads nobody has rung move — still marked new, with no attempt recorded. Anyone sales has started a conversation with stays where they are.",
+    "rule": "Everything imported moves, except anyone already interested or enrolled — they stay with sales, because they are real customers now.",
     "count": "Count first",
     "apply": "Move them",
     "imported": "Imported in total",
     "withoutFlag": "Still in the main list",
     "wouldMove": "Would move",
     "moved": "Moved",
-    "alreadyRung": "New but already rung",
     "confirm": "To confirm: {{count}} leads will move to the imported page.",
-    "done": "{{count}} leads moved"
+    "done": "{{count}} leads moved",
+    "staying": "Staying with sales"
+  },
+  "retiredLeaders": {
+    "title": "Accounts on a role that no longer exists",
+    "subtitle": "These accounts still carry the team leader role, which has been removed",
+    "remove": "Delete these accounts",
+    "safe": "Safe to delete",
+    "holdsLeads": "holds {{count}} leads",
+    "blockedHint": "{{count}} account(s) still hold leads. Hand those leads to someone else first — deleting now would leave them belonging to nobody, and nobody able to find them.",
+    "done": "{{count}} account(s) deleted",
+    "kept": "{{count}} account(s) kept, because they still hold leads"
   }
 }

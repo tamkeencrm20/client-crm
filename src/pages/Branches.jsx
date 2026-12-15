@@ -94,7 +94,7 @@ export default function Branches() {
                 </div>
 
                 <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 text-center rtl:divide-x-reverse">
-                  <Metric label={t('branches.team')} value={summary ? (summary.team.agent ?? 0) + (summary.team.team_leader ?? 0) : '—'} locale={locale} />
+                  <Metric label={t('branches.team')} value={summary ? (summary.team.agent ?? 0) : '—'} locale={locale} />
                   <Metric label={t('branches.openLeads')} value={summary?.openLeads} locale={locale} />
                   <Metric label={t('branches.totalLeads')} value={summary?.totalLeads} locale={locale} />
                 </div>

@@ -16,9 +16,12 @@ import { Button, Card, CardHeader } from '../ui/index.jsx';
  * centre is paying for right now — the one thing the split exists to stop.
  *
  * It counts first and writes only on a second, explicit press. Three
- * thousand rows is not a number to move on a stray click, and the figures
- * are what the decision turns on: how many have never been rung, and how
- * many are still marked new but have already been called.
+ * thousand rows is not a number to move on a stray click.
+ *
+ * Anyone already interested or enrolled stays in the live list. That is the
+ * rule the CRM applies from now on — interest moves a record into the live
+ * pipeline — so applying it backwards keeps the two consistent, instead of
+ * filing away a deal an agent is in the middle of closing.
  */
 export default function BackfillImported() {
   const { t } = useTranslation();
@@ -29,7 +32,7 @@ export default function BackfillImported() {
 
   const run = useMutation({
     mutationFn: async (apply) =>
-      (await api.post('/leads/maintenance/backfill-imported', { apply, onlyNew: true })).data.data,
+      (await api.post('/leads/maintenance/backfill-imported', { apply, onlyNew: false })).data.data,
     onSuccess: (data) => {
       setReport(data);
       if (data.applied) {
@@ -59,10 +62,10 @@ export default function BackfillImported() {
               value={n(report.applied ? report.moved : report.wouldMove)}
               tone="text-brand-700"
             />
-            {/* The number the choice turns on. */}
+            {/* Who is staying put, and why. */}
             <Figure
-              label={t('backfill.alreadyRung')}
-              value={n(report.newButAlreadyRung)}
+              label={t('backfill.staying')}
+              value={n(report.withoutFlag - (report.applied ? report.moved : report.wouldMove))}
               tone="text-amber-700"
             />
           </div>
