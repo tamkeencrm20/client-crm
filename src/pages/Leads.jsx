@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarRange, Download, Plus, Search, SlidersHorizontal, Shuffle, Upload, X, Users2 } from 'lucide-react';
+import { CalendarRange, Download, Megaphone, Plus, Search, SlidersHorizontal, Shuffle, Upload, X, Users2 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -44,6 +44,10 @@ const EMPTY_FILTERS = {
   source: '',
   branch: '',
   course: '',
+  // Set by the campaign pages handing over the leads behind a figure. There
+  // is no control for it in the filter panel — the campaign list is where a
+  // campaign is chosen — so it shows as a chip that can be cleared.
+  campaign: '',
   assignedTo: '',
   open: '',
   // Leads that arrived incomplete, and leads a platform's testing tool made.
@@ -83,32 +87,63 @@ export default function Leads({ cold = false }) {
   const toast = useToast();
   const qc = useQueryClient();
 
-  // The dashboard links here with the filter already chosen — "the 7 nobody
-  // has called" has to arrive showing those 7, not the whole list with a hint
-  // about where to click next. The URL is read once per navigation and then
-  // the local state takes over, so using the filter panel afterwards does not
-  // fight whatever the link said.
+  /*
+    The address bar holds the view, and is the only thing that holds it.
+
+    The dashboard links here with the filter already chosen — "the 7 nobody
+    has called" has to arrive showing those 7, not the whole list with a hint
+    about where to click next.
+
+    This used to read the URL once, copy it into local state and then wipe the
+    address bar clean. The copy died with the component: open a lead, read it,
+    press back, and the list you had narrowed to one agent's overdue follow-ups
+    was the whole centre again. People stopped clicking into leads from a
+    filtered list, which is the one place filtering is worth anything.
+
+    Keeping it in the URL instead means back and forward work the way the
+    browser already promises, the view survives a reload, and a filtered list
+    can be sent to a colleague as a link. The price is that a reload re-applies
+    whatever is in the address bar — which is the point, not a side effect.
+  */
   const [query, setQuery] = useSearchParams();
-  const fromUrl = useMemo(() => {
+
+  const filters = useMemo(() => {
     const next = { ...EMPTY_FILTERS };
-    let any = false;
     for (const key of Object.keys(EMPTY_FILTERS)) {
       const value = query.get(key);
-      if (value) {
-        next[key] = value;
-        any = true;
-      }
+      if (value) next[key] = value;
     }
-    const search = query.get('search') ?? '';
-    return { filters: next, search, any: any || Boolean(search) };
+    return next;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query.toString()]);
 
-  const [search, setSearch] = useState(fromUrl.search);
-  const [debounced, setDebounced] = useState(fromUrl.search);
-  const [filters, setFilters] = useState(fromUrl.filters);
-  const [page, setPage] = useState(1);
-  const [showFilters, setShowFilters] = useState(fromUrl.any);
+  const urlSearch = query.get('search') ?? '';
+  const page = Math.max(1, Number(query.get('page')) || 1);
+
+  /**
+   * Write a view to the address bar.
+   *
+   * `replace` rather than push, so a filter panel fiddled with for a minute
+   * does not bury the page the person came from under thirty history entries.
+   * Moving to a lead and back is one step either way.
+   */
+  const writeView = (nextFilters, { search = urlSearch, page: nextPage = 1 } = {}) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(nextFilters)) if (v) params.set(k, v);
+    if (search) params.set('search', search);
+    if (nextPage > 1) params.set('page', String(nextPage));
+    setQuery(params, { replace: true });
+  };
+
+  const setFilters = (updater) =>
+    writeView(typeof updater === 'function' ? updater(filters) : updater);
+  const setPage = (next) => writeView(filters, { page: next });
+
+  const [search, setSearch] = useState(urlSearch);
+  const [debounced, setDebounced] = useState(urlSearch);
+  const [showFilters, setShowFilters] = useState(
+    () => Object.entries(filters).some(([k, v]) => v && k !== 'sort') || Boolean(urlSearch),
+  );
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -122,33 +157,33 @@ export default function Leads({ cold = false }) {
 
   const { data: branches } = useBranches();
 
-  // A fresh link resets the view to what it asked for, then clears itself from
-  // the address bar so a reload does not silently re-apply a filter the person
-  // has since changed.
+  // A link that arrives with a search term already in it, or a back button
+  // that restores one, has to reach the box the person types in.
   useEffect(() => {
-    if (!fromUrl.any) return;
-    setFilters(fromUrl.filters);
-    setSearch(fromUrl.search);
-    setDebounced(fromUrl.search);
-    setShowFilters(true);
-    setPage(1);
-    setQuery({}, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromUrl]);
+    setSearch(urlSearch);
+    setDebounced(urlSearch);
+  }, [urlSearch]);
 
-  // Moving between the fresh list and the cold one is a different list, not
-  // page 3 of the same one.
-  useEffect(() => {
-    setPage(1);
-  }, [cold]);
+  /*
+    Moving between the fresh list and the cold one needs no reset any more.
+    They are two routes with two addresses, so /imported arrives carrying its
+    own parameters and nothing of /leads?page=3 comes with it.
 
-  // Typing should not fire a request per keystroke.
+    The reset that used to live here ran on mount as well, which quietly threw
+    away the page number in any link that carried one.
+  */
+
+  // Typing should not fire a request per keystroke, nor rewrite the address
+  // bar on every letter.
   useEffect(() => {
+    const term = search.trim();
+    if (term === debounced) return undefined;
     const id = setTimeout(() => {
-      setDebounced(search.trim());
-      setPage(1);
+      setDebounced(term);
+      writeView(filters, { search: term });
     }, 350);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const params = useMemo(() => {
@@ -159,6 +194,7 @@ export default function Leads({ cold = false }) {
     if (filters.quality === 'test') p.isTest = 'true';
     if (filters.quality === 'incomplete') p.dataIssue = 'any';
     if (filters.course) p.courseRaw = filters.course;
+    if (filters.campaign) p.campaign = filters.campaign;
     if (filters.open) p.open = filters.open;
     if (admin && filters.branch) p.branch = filters.branch;
     if (filters.assignedTo) p.assignedTo = filters.assignedTo;
@@ -231,10 +267,20 @@ export default function Leads({ cold = false }) {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
-  const setFilter = (key, value) => {
-    setFilters((f) => ({ ...f, [key]: value }));
-    setPage(1);
-  };
+  /*
+    One write per change.
+
+    Each of these used to be two calls — change the filter, then reset the
+    page — which was harmless while they were two pieces of local state. They
+    are not any more: both write the whole view to the address bar, and the
+    second ran with the filters as they were before the first, so it put them
+    straight back. Choosing a source did nothing at all, and clearing the date
+    range un-cleared it.
+
+    writeView already starts a changed view at page one, which is what the
+    reset was for.
+  */
+  const setFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
 
   const activeFilterCount = Object.entries(filters).filter(([k, v]) => v && k !== 'sort').length;
 
@@ -328,6 +374,20 @@ export default function Leads({ cold = false }) {
         showing a slice of it, and someone would read a partial count as the
         total. Clearing it is one click, and widens the list in place.
       */}
+      {/* The campaign has no control in the panel below, so without a chip
+          saying so a narrowed list looks like the whole list gone wrong. */}
+      {filters.campaign && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-slate-600">
+            <Megaphone className="inline h-4 w-4 text-slate-400 me-1.5" />
+            {t('leads.limitedToCampaign', { campaign: filters.campaign })}
+          </p>
+          <Button variant="secondary" onClick={() => setFilters((f) => ({ ...f, campaign: '' }))}>
+            {t('leads.showAllCampaigns')}
+          </Button>
+        </Card>
+      )}
+
       {(filters.from || filters.to) && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-sm text-slate-600">
@@ -339,10 +399,7 @@ export default function Leads({ cold = false }) {
           </p>
           <Button
             variant="secondary"
-            onClick={() => {
-              setFilters((f) => ({ ...f, from: '', to: '' }));
-              setPage(1);
-            }}
+            onClick={() => setFilters((f) => ({ ...f, from: '', to: '' }))}
           >
             {t('leads.showAllDates')}
           </Button>
@@ -429,7 +486,7 @@ export default function Leads({ cold = false }) {
 
           {activeFilterCount > 0 && (
             <div className="mt-3 flex justify-end">
-              <Button variant="ghost" size="sm" onClick={() => { setFilters(EMPTY_FILTERS); setPage(1); }}>
+              <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
                 <X className="h-4 w-4" />
                 {t('common.clearFilters')}
               </Button>

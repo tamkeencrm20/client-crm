@@ -21,6 +21,8 @@ import {
   Megaphone,
   Globe,
   Pencil,
+  Cake,
+  MapPin,
 } from 'lucide-react';
 import api, { errorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -37,6 +39,7 @@ import {
 } from '../lib/constants.js';
 import {
   bilingual,
+  formatDate,
   formatDateTime,
   formatMinutes,
   formatMoney,
@@ -282,9 +285,36 @@ export default function LeadDetail() {
               <Row Icon={Building2} label={t('leads.branch')}>
                 {lead.branch ? bilingual(lead.branch.name, locale) : lead.branchRaw || '—'}
               </Row>
+              {/* The emirate the person themselves gave. Shown on its own
+                  line once a branch is known, because the branch takes the
+                  place of the raw answer above and the two are not the same
+                  fact — someone in Sharjah is served by the Ajman branch. */}
+              {lead.branch && lead.branchRaw && (
+                <Row Icon={MapPin} label={t('leads.emirate')}>
+                  {lead.branchRaw}
+                </Row>
+              )}
               <Row Icon={GraduationCap} label={t('leads.course')}>
                 {courseLabel || '—'}
               </Row>
+              {/* Only shown when it differs from the enquiry. Repeating the
+                  same course name twice under two labels teaches people to
+                  stop reading the panel. */}
+              {lead.enrolledCourse && lead.enrolledCourse !== courseLabel && (
+                <Row Icon={GraduationCap} label={t('leads.enrolledCourse')}>
+                  {lead.enrolledCourse}
+                </Row>
+              )}
+              {lead.dateOfBirth && (
+                <Row Icon={Cake} label={t('leads.dateOfBirth')}>
+                  {formatDate(lead.dateOfBirth, locale)}
+                </Row>
+              )}
+              {lead.enrolledAt && (
+                <Row Icon={CalendarClock} label={t('leads.enrolledAt')}>
+                  {formatDate(lead.enrolledAt, locale)}
+                </Row>
+              )}
               {lead.countryRaw && (
                 <Row Icon={Globe} label={t('leads.country')}>
                   {lead.countryRaw}

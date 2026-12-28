@@ -42,6 +42,21 @@ export default function AgentDetail() {
   }));
   const [exporting, setExporting] = useState(false);
 
+  /**
+   * The lead list behind one of this agent's figures.
+   *
+   * A number on its own ends the conversation: a manager reads "19 contacted"
+   * and has no way to ask which nineteen, so the next question is asked out
+   * loud across the office instead. Every tile carries the same range and the
+   * same agent as the figure it came from, so the list that opens is the one
+   * that was counted and not a near-enough approximation of it.
+   */
+  const drill = (extra = {}) => {
+    const params = new URLSearchParams({ from: range.from, to: range.to, assignedTo: id });
+    Object.entries(extra).forEach(([k, v]) => v && params.set(k, v));
+    return `/leads?${params.toString()}`;
+  };
+
   // Inclusive of both end days, the way the person picking them means it.
   const params = {
     // Sent as plain dates. The server snaps both ends in the centre's
@@ -128,26 +143,47 @@ export default function AgentDetail() {
 
       {/* ---- the numbers ---- */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat Icon={Users2} label={t('dashboard.totalLeads')} value={formatNumber(totals.leads, locale)} />
+        <Stat
+          Icon={Users2}
+          label={t('dashboard.totalLeads')}
+          value={formatNumber(totals.leads, locale)}
+          to={drill()}
+        />
         <Stat
           Icon={GraduationCap}
           label={t('dashboard.enrolled')}
           value={formatNumber(totals.enrolled, locale)}
           tone="emerald"
+          to={drill({ status: 'enrolled' })}
         />
+        {/* A rate is not a pile of leads. Opening the whole pile under it is
+            the nearest honest answer, so it links there rather than nowhere. */}
         <Stat
           Icon={TrendingUp}
           label={t('agent.conversion')}
           value={`${formatNumber(totals.conversion, locale)}%`}
           tone="brand"
+          to={drill()}
         />
-        <Stat Icon={Phone} label={t('status.contacted')} value={formatNumber(totals.contacted, locale)} />
+        <Stat
+          Icon={Phone}
+          label={t('status.contacted')}
+          value={formatNumber(totals.contacted, locale)}
+          to={drill({ status: 'contacted' })}
+        />
+        {/* Minutes, not leads. Nothing to open. */}
         <Stat
           Icon={Timer}
           label={t('dashboard.avgResponse')}
           value={`${formatNumber(totals.avgResponseMinutes, locale)} ${t('common.min')}`}
         />
-        <Stat Icon={Wallet} label={t('dashboard.revenue')} value={formatMoney(totals.revenue, locale)} tone="gold" />
+        <Stat
+          Icon={Wallet}
+          label={t('dashboard.revenue')}
+          value={formatMoney(totals.revenue, locale)}
+          tone="gold"
+          to={drill({ status: 'enrolled' })}
+        />
       </div>
 
       {/* ---- over time ---- */}
@@ -331,9 +367,13 @@ const TONES = {
   gold: 'bg-amber-50 text-amber-600',
 };
 
-function Stat({ Icon, label, value, tone = 'slate' }) {
-  return (
-    <Card className="p-3.5">
+/**
+ * One figure. A link when there is a list behind it, a plain card when the
+ * figure is a rate or a duration and there is nothing to open.
+ */
+function Stat({ Icon, label, value, tone = 'slate', to }) {
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-xs font-medium text-slate-500">{label}</p>
         <span className={`shrink-0 rounded-lg p-1.5 ${TONES[tone]}`}>
@@ -341,6 +381,14 @@ function Stat({ Icon, label, value, tone = 'slate' }) {
         </span>
       </div>
       <p className="mt-2 text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{value}</p>
-    </Card>
+    </>
+  );
+
+  if (!to) return <Card className="p-3.5">{body}</Card>;
+
+  return (
+    <Link to={to} className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+      <Card className="h-full p-3.5 transition hover:border-brand-200 hover:shadow-md">{body}</Card>
+    </Link>
   );
 }

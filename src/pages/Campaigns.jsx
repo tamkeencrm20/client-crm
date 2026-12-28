@@ -195,18 +195,27 @@ function CampaignList({ params, onOpen }) {
             <tbody>
               {rows.map((c) => (
                 <tr
-                  key={`${c.network ?? 'none'}-${c.campaign}`}
-                  onClick={() => onOpen(c.campaign, c.network)}
+                  key={c.key ?? c.campaign}
+                  onClick={() => onOpen(c.campaign)}
                   className="cursor-pointer border-b border-slate-50 last:border-0 hover:bg-slate-50"
                 >
                   <td className="px-5 py-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="truncate font-bold text-slate-900">{c.campaign}</span>
-                      {c.network && (
-                        <Badge className={cx('shrink-0', PLATFORM_STYLES[c.network]?.chip)}>
-                          {t(`platform.${c.network}`, c.network)}
+                      {/*
+                        Every platform the campaign ran on, each carrying its
+                        own share of the leads. One badge per network with no
+                        number would say the campaign exists on both and leave
+                        the useful half out — which platform is carrying it.
+                      */}
+                      {(c.networks ?? []).map((n) => (
+                        <Badge
+                          key={n.network ?? 'none'}
+                          className={cx('shrink-0 tabular-nums', PLATFORM_STYLES[n.network]?.chip)}
+                        >
+                          {t(`platform.${n.network}`, n.network ?? '—')} · {formatNumber(n.leads, locale)}
                         </Badge>
-                      )}
+                      ))}
                     </div>
                   </td>
                   <td className="px-3 py-3 font-semibold tabular-nums">{formatNumber(c.leads, locale)}</td>
@@ -246,10 +255,31 @@ function CampaignDetail({ campaign, network, params }) {
   const o = d?.totals ?? {};
   const cmp = d?.comparison;
 
+  /*
+    The leads themselves, not another figure about them.
+
+    Everything on this page is an aggregate, and an aggregate is where the
+    analysis starts, not where it ends: "48 leads, 19 untouched" is read and
+    the next thing wanted is the names of the 19. Carries the same period as
+    the figures, so the list is the one that was counted.
+  */
+  const leadsLink = (extra = {}) => {
+    const p = new URLSearchParams({ campaign, from: params.from, to: params.to });
+    if (params.branch) p.set('branch', params.branch);
+    Object.entries(extra).forEach(([k, v]) => v && p.set(k, v));
+    return `/leads?${p.toString()}`;
+  };
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Headline Icon={Users2} label={t('campaigns.leads')} value={formatNumber(o.leads, locale)} tone="brand" />
+        <Headline
+          Icon={Users2}
+          label={t('campaigns.leads')}
+          value={formatNumber(o.leads, locale)}
+          tone="brand"
+          to={leadsLink()}
+        />
         <Headline
           Icon={TrendingUp}
           label={t('campaigns.interested')}
@@ -263,6 +293,7 @@ function CampaignDetail({ campaign, network, params }) {
           value={formatNumber(o.untouched, locale)}
           sub={`${o.untouchedRate ?? 0}%`}
           tone={o.untouched > 0 ? 'rose' : 'slate'}
+          to={leadsLink({ open: 'true', status: 'new' })}
         />
         <Headline
           Icon={Wallet}
@@ -270,6 +301,7 @@ function CampaignDetail({ campaign, network, params }) {
           value={formatMoney(o.revenue, locale)}
           sub={`${t('dashboard.enrolled')}: ${formatNumber(o.enrolled, locale)}`}
           tone="gold"
+          to={leadsLink({ status: 'enrolled' })}
         />
       </div>
 
@@ -453,9 +485,14 @@ const TONES = {
   slate: 'bg-slate-100 text-slate-500',
 };
 
-function Headline({ Icon, label, value, sub, tone = 'brand' }) {
-  return (
-    <Card className="p-4 sm:p-5">
+/**
+ * One headline figure, a link to the leads behind it where there are leads
+ * behind it. A rate or an average has no list, and stays a plain card rather
+ * than pretending to open one.
+ */
+function Headline({ Icon, label, value, sub, tone = 'brand', to }) {
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-wide text-slate-400 sm:text-[11px]">{label}</p>
         <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>
@@ -464,7 +501,15 @@ function Headline({ Icon, label, value, sub, tone = 'brand' }) {
       </div>
       <p className="mt-2 text-2xl font-black tabular-nums text-slate-900 sm:text-3xl">{value}</p>
       {sub && <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>}
-    </Card>
+    </>
+  );
+
+  if (!to) return <Card className="p-4 sm:p-5">{body}</Card>;
+
+  return (
+    <Link to={to} className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+      <Card className="h-full p-4 transition hover:border-brand-200 hover:shadow-md sm:p-5">{body}</Card>
+    </Link>
   );
 }
 

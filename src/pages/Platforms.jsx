@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart, Bar, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, Check, Copy, FlaskConical, Link2, Radio, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, FlaskConical, Keyboard, Link2, Radio, Webhook, X } from 'lucide-react';
 import api, { API_ORIGIN, errorMessage } from '../lib/api.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { AD_PLATFORMS, PLATFORM_STYLES } from '../lib/constants.js';
+import DateRange from '../components/ui/DateRange.jsx';
+import { daysAgo, today } from '../lib/day.js';
 import { formatDateTime, formatMoney, formatNumber } from '../lib/format.js';
 import {
   Badge,
@@ -20,6 +22,123 @@ import {
   Tabs,
   cx,
 } from '../components/ui/index.jsx';
+import { Link } from 'react-router-dom';
+
+/**
+ * Where an advert's leads came in through: the platform's own delivery, or a
+ * person typing them in.
+ *
+ * Both halves are the same advert and carry the same source, so the usual
+ * per-network total cannot separate them. The split is the honest answer to
+ * "is the integration working" — a network showing nothing but hand-entered
+ * rows is a network that is not delivering, however healthy its lead count
+ * looks, and somebody in the office is doing by hand what the webhook is
+ * supposed to do.
+ */
+function IntakeSplit({ rows, loading, range }) {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
+
+  const totals = rows.reduce(
+    (acc, r) => ({ direct: acc.direct + r.direct, manual: acc.manual + r.manual }),
+    { direct: 0, manual: 0 },
+  );
+
+  return (
+    <Card>
+      <CardHeader title={t('platform.intakeTitle')} subtitle={t('platform.intakeHint')} />
+      {loading ? (
+        <LoadingBlock rows={2} className="p-4" />
+      ) : rows.length === 0 ? (
+        <EmptyState icon={Radio} title={t('dashboard.noDataYet')} className="py-12" />
+      ) : (
+        <div className="space-y-4 p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              to={`/leads?from=${range.from}&to=${range.to}`}
+              className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 transition hover:border-emerald-300 hover:shadow-sm"
+            >
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-emerald-100 p-1.5 text-emerald-700">
+                  <Webhook className="h-4 w-4" />
+                </span>
+                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
+                  {t('platform.intakeDirect')}
+                </p>
+              </div>
+              <p className="mt-2 text-2xl font-black tabular-nums text-slate-900">
+                {formatNumber(totals.direct, locale)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">{t('platform.intakeDirectHint')}</p>
+            </Link>
+
+            <Link
+              to={`/leads?from=${range.from}&to=${range.to}&source=import`}
+              className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 transition hover:border-amber-300 hover:shadow-sm"
+            >
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-amber-100 p-1.5 text-amber-700">
+                  <Keyboard className="h-4 w-4" />
+                </span>
+                <p className="text-xs font-bold uppercase tracking-wide text-amber-700">
+                  {t('platform.intakeManual')}
+                </p>
+              </div>
+              <p className="mt-2 text-2xl font-black tabular-nums text-slate-900">
+                {formatNumber(totals.manual, locale)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">{t('platform.intakeManualHint')}</p>
+            </Link>
+          </div>
+
+          {/* Per network, because the gap is never spread evenly: one platform's
+              webhook falls over while the others keep delivering. */}
+          <div className="overflow-x-auto scroll-thin">
+            <table className="w-full min-w-[32rem] text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 text-xs font-bold uppercase tracking-wide text-slate-400">
+                  <th className="px-3 py-2 text-start">{t('platform.network')}</th>
+                  <th className="px-3 py-2 text-start">{t('platform.intakeDirect')}</th>
+                  <th className="px-3 py-2 text-start">{t('platform.intakeManual')}</th>
+                  <th className="px-3 py-2 text-start">{t('campaigns.leads')}</th>
+                  <th className="px-3 py-2 text-start">{t('dashboard.enrolled')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.source} className="border-b border-slate-50 last:border-0">
+                    <td className="px-3 py-2">
+                      <Badge className={PLATFORM_STYLES[r.source]?.chip}>
+                        {t(`source.${r.source}`, r.source)}
+                      </Badge>
+                    </td>
+                    <td className="px-3 py-2 font-semibold tabular-nums text-emerald-700">
+                      {formatNumber(r.direct, locale)}
+                    </td>
+                    <td
+                      className={cx(
+                        'px-3 py-2 tabular-nums',
+                        r.manual > 0 ? 'font-semibold text-amber-700' : 'text-slate-300',
+                      )}
+                    >
+                      {formatNumber(r.manual, locale)}
+                    </td>
+                    <td className="px-3 py-2 font-bold tabular-nums text-slate-900">
+                      {formatNumber(r.leads, locale)}
+                    </td>
+                    <td className="px-3 py-2 tabular-nums text-slate-600">
+                      {formatNumber(r.enrolled, locale)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
 
 /**
  * The media buyer's home: is each network actually wired up, how much is it
@@ -33,6 +152,17 @@ export default function Platforms() {
   const { locale, isRtl } = useLocale();
   const [active, setActive] = useState(AD_PLATFORMS[0]);
 
+  /*
+    A period, because "how is Facebook doing" has no answer without one.
+
+    The page used to show every lead the centre had ever received, so a network
+    switched off in October and a network running today looked equally healthy,
+    and a media buyer could not tell this week's delivery from the all-time
+    pile. The endpoint already took a range; nothing was sending it one.
+  */
+  const [range, setRange] = useState(() => ({ from: daysAgo(29), to: today() }));
+  const rangeParams = { from: range.from, to: range.to };
+
   const statuses = useQueries({
     queries: AD_PLATFORMS.map((p) => ({
       queryKey: ['platform', p, 'status'],
@@ -42,12 +172,13 @@ export default function Platforms() {
   });
 
   const sources = useQuery({
-    queryKey: ['dashboard', 'sources', 'platforms'],
-    queryFn: async () => (await api.get('/dashboard/sources')).data.data,
+    queryKey: ['dashboard', 'sources', 'platforms', rangeParams],
+    queryFn: async () => (await api.get('/dashboard/sources', { params: rangeParams })).data.data,
   });
 
   const byPlatform = sources.data?.byPlatform ?? [];
   const byCampaign = sources.data?.byCampaign ?? [];
+  const byIntake = sources.data?.byIntake ?? [];
   const loading = statuses.some((s) => s.isLoading);
 
   const isConnected = (s) =>
@@ -71,13 +202,18 @@ export default function Platforms() {
           <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{t('platform.title')}</h1>
           <p className="mt-1 text-sm text-slate-500">{t('platform.subtitle')}</p>
         </div>
-        <Badge
-          className={connectedCount > 0 ? 'bg-emerald-100 text-emerald-700 ring-emerald-200' : 'bg-amber-100 text-amber-800 ring-amber-200'}
-          dot={connectedCount > 0 ? 'bg-emerald-500' : 'bg-amber-500'}
-        >
-          {connectedCount} / {AD_PLATFORMS.length} {t('platform.connected')}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRange value={range} onChange={setRange} />
+          <Badge
+            className={connectedCount > 0 ? 'bg-emerald-100 text-emerald-700 ring-emerald-200' : 'bg-amber-100 text-amber-800 ring-amber-200'}
+            dot={connectedCount > 0 ? 'bg-emerald-500' : 'bg-amber-500'}
+          >
+            {connectedCount} / {AD_PLATFORMS.length} {t('platform.connected')}
+          </Badge>
+        </div>
       </div>
+
+      <IntakeSplit rows={byIntake} loading={sources.isLoading} range={range} />
 
       {/* Per-network performance — the question the media buyer actually has. */}
       <Card>

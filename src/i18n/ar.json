@@ -282,7 +282,14 @@
     "nameRequired": "الاسم لازم حرفين على الأقل",
     "phoneRequired": "رقم الموبايل مش مكتمل",
     "limitedToRange": "معروض من {{from}} لغاية {{to}}",
-    "showAllDates": "اعرض كل التواريخ"
+    "showAllDates": "اعرض كل التواريخ",
+    "enrolledCourse": "البرنامج المسجَّل به",
+    "dateOfBirth": "تاريخ الميلاد",
+    "emirate": "الإمارة",
+    "firstContact": "تاريخ أول تواصل",
+    "registeredAt": "تاريخ التسجيل",
+    "limitedToCampaign": "معروض عملاء حملة «{{campaign}}» فقط",
+    "showAllCampaigns": "اعرض كل الحملات"
   },
   "queue": {
     "title": "مهامي اليوم",
@@ -455,7 +462,14 @@
     "testLeadSent": "اتبعت ليد تجريبي ({{id}}) — لازم يوصل خلال ثواني",
     "testLeadNeedsSub": "فعّل الاستقبال الأول، وإلا الليد التجريبي مش هيوصل لحد.",
     "subscribedAll": "تم التفعيل لكل الحسابات الإعلانية ({{total}}) — العملاء هيوصلوا تلقائياً",
-    "subscribedPartly": "اتفعّل {{done}} من {{total}} حسابات. الباقي رفض: {{failures}}"
+    "subscribedPartly": "اتفعّل {{done}} من {{total}} حسابات. الباقي رفض: {{failures}}",
+    "intakeTitle": "طريقة وصول العملاء",
+    "intakeHint": "العملاء اللي المنصة سلّمتهم للنظام بنفسها، مقابل اللي الفريق رفعهم بإيده من نفس الإعلان",
+    "intakeDirect": "مباشر من المنصة",
+    "intakeDirectHint": "وصلوا بنفسهم لحظة ما العميل ملا الفورم",
+    "intakeManual": "مرفوع يدوياً",
+    "intakeManualHint": "الفريق صدّرهم من مدير الإعلانات ورفعهم — لو الرقم عالي يبقى الربط مش شغّال",
+    "network": "المنصة"
   },
   "import": {
     "title": "استيراد عملاء من ملف",

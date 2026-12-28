@@ -211,7 +211,7 @@
     "contactAttempts": "Contact attempts",
     "responseTime": "Response time",
     "dealValue": "Deal value",
-    "enrolledAt": "Enrolled on",
+    "enrolledAt": "Registered on",
     "tags": "Tags",
     "note": "Note",
     "lostReason": "Reason",
@@ -282,7 +282,14 @@
     "nameRequired": "A name needs at least two characters",
     "phoneRequired": "That phone number is too short",
     "limitedToRange": "Showing {{from}} to {{to}}",
-    "showAllDates": "Show all dates"
+    "showAllDates": "Show all dates",
+    "enrolledCourse": "Enrolled programme",
+    "dateOfBirth": "Date of birth",
+    "emirate": "Emirate",
+    "firstContact": "First contact",
+    "registeredAt": "Registration date",
+    "limitedToCampaign": "Showing only leads from “{{campaign}}”",
+    "showAllCampaigns": "Show every campaign"
   },
   "queue": {
     "title": "My queue",
@@ -455,7 +462,14 @@
     "testLeadSent": "Test lead sent ({{id}}) — it should arrive within seconds",
     "testLeadNeedsSub": "Register the webhook first, or the test lead has nowhere to go.",
     "subscribedAll": "Registered on all {{total}} ad accounts — leads will arrive automatically",
-    "subscribedPartly": "Registered {{done}} of {{total}} ad accounts. Refused: {{failures}}"
+    "subscribedPartly": "Registered {{done}} of {{total}} ad accounts. Refused: {{failures}}",
+    "intakeTitle": "How the leads arrived",
+    "intakeHint": "Leads the platform delivered to the system itself, against leads the team entered by hand from the same advert",
+    "intakeDirect": "Delivered by the platform",
+    "intakeDirectHint": "Arrived on their own, the moment the form was filled",
+    "intakeManual": "Entered by hand",
+    "intakeManualHint": "Exported from the ads manager and uploaded — a high number means the integration is not doing its job",
+    "network": "Network"
   },
   "import": {
     "title": "Import leads from a file",

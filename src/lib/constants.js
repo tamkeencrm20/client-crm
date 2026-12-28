@@ -143,11 +143,41 @@ export const IMPORT_MAX_ROWS = 5000;
  * can name their columns correctly before uploading rather than after a
  * failed run. Mirrors IMPORT_ALIASES in server/src/services/import.service.js.
  */
+/*
+  The columns the uploader is told about, in the order a centre's own export
+  tends to carry them. The server recognises more spellings of each than are
+  listed here; these are the ones worth showing on a badge.
+
+  Kept in step with IMPORT_ALIASES in server/src/services/import.service.js —
+  a column the server reads but this list omits is a column nobody knows they
+  can send.
+*/
 export const IMPORT_COLUMNS = [
   { key: 'fullName', required: true, aliases: ['الاسم', 'اسم', 'full name', 'name'] },
   { key: 'phone', required: true, aliases: ['رقم الهاتف', 'هاتف', 'جوال', 'phone', 'mobile'] },
   { key: 'email', required: false, aliases: ['البريد الإلكتروني', 'ايميل', 'email'] },
   { key: 'course', required: false, aliases: ['الدورة', 'برنامج', 'course', 'program'] },
+  {
+    key: 'enrolledCourse',
+    required: false,
+    aliases: ['البرنامج المسجل', 'الدورة المسجلة', 'enrolled course', 'registered program'],
+  },
+  {
+    key: 'dateOfBirth',
+    required: false,
+    aliases: ['تاريخ الميلاد', 'الميلاد', 'date of birth', 'dob'],
+  },
+  { key: 'emirate', required: false, aliases: ['الامارة', 'الإمارة', 'امارة', 'emirate'] },
+  {
+    key: 'firstContact',
+    required: false,
+    aliases: ['تاريخ اول تواصل', 'أول تواصل', 'first contact', 'contacted on'],
+  },
+  {
+    key: 'registeredAt',
+    required: false,
+    aliases: ['تاريخ التسجيل', 'تاريخ الاشتراك', 'registration date', 'enrolment date'],
+  },
   { key: 'note', required: false, aliases: ['ملاحظات', 'ملاحظة', 'note', 'notes'] },
 ];
 
