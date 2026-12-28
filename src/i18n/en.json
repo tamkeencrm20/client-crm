@@ -469,7 +469,21 @@
     "intakeDirectHint": "Arrived on their own, the moment the form was filled",
     "intakeManual": "Entered by hand",
     "intakeManualHint": "Exported from the ads manager and uploaded — a high number means the integration is not doing its job",
-    "network": "Network"
+    "network": "Network",
+    "feedbackTitle": "Feedback to Meta",
+    "feedbackHint": "We tell Meta what became of each lead after the form, so a campaign is judged by students rather than by phone numbers",
+    "feedbackOn": "Working",
+    "feedbackOff": "Not set up",
+    "feedbackBroken": "Stopped",
+    "feedbackOffTitle": "Not set up yet",
+    "feedbackOffHint": "Needs the dataset id and access token from Meta Events Manager",
+    "feedback_sent": "Sent",
+    "feedback_pending": "Waiting",
+    "feedback_failed": "Failed",
+    "feedback_skipped": "Skipped",
+    "feedbackTestMode": "Test mode is on: events land in the Test Events tab and do not count towards campaigns",
+    "feedbackLastSent": "Last sent {{when}} · {{stage}}",
+    "feedbackLastError": "Last attempt failed {{when}}"
   },
   "import": {
     "title": "Import leads from a file",

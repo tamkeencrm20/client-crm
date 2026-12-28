@@ -469,7 +469,21 @@
     "intakeDirectHint": "وصلوا بنفسهم لحظة ما العميل ملا الفورم",
     "intakeManual": "مرفوع يدوياً",
     "intakeManualHint": "الفريق صدّرهم من مدير الإعلانات ورفعهم — لو الرقم عالي يبقى الربط مش شغّال",
-    "network": "المنصة"
+    "network": "المنصة",
+    "feedbackTitle": "التغذية الراجعة إلى ميتا",
+    "feedbackHint": "نُبلغ ميتا بما حدث لكل ليد بعد الفورم، حتى تُقاس الحملة بعدد المسجَّلين لا بعدد الأرقام",
+    "feedbackOn": "تعمل",
+    "feedbackOff": "غير مفعَّلة",
+    "feedbackBroken": "متوقفة",
+    "feedbackOffTitle": "لم تُفعَّل بعد",
+    "feedbackOffHint": "تحتاج معرِّف الـ Dataset ورمز الوصول من مدير الأحداث في ميتا",
+    "feedback_sent": "أُرسلت",
+    "feedback_pending": "في الانتظار",
+    "feedback_failed": "فشلت",
+    "feedback_skipped": "متجاوَزة",
+    "feedbackTestMode": "وضع الاختبار مفعَّل: الأحداث تظهر في تبويب Test Events ولا تُحتسب في الحملات",
+    "feedbackLastSent": "آخر إرسال {{when}} · {{stage}}",
+    "feedbackLastError": "آخر محاولة فاشلة {{when}}"
   },
   "import": {
     "title": "استيراد عملاء من ملف",

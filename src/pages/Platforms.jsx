@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart, Bar, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, Check, Copy, FlaskConical, Keyboard, Link2, Radio, Webhook, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, FlaskConical, Keyboard, Link2, Radio, Send, Webhook, X } from 'lucide-react';
 import api, { API_ORIGIN, errorMessage } from '../lib/api.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -35,6 +35,120 @@ import { Link } from 'react-router-dom';
  * looks, and somebody in the office is doing by hand what the webhook is
  * supposed to do.
  */
+/**
+ * Whether Meta is being told what became of its leads.
+ *
+ * This is the half of the integration nobody can see from the outside. Leads
+ * arriving is obvious — they appear in the list. Stages going back is silent
+ * both ways: when it works there is nothing to look at, and when the token
+ * expires there is still nothing to look at, while Ads Manager quietly goes
+ * back to judging every campaign by volume. So the queue is put on the page
+ * the media buyer already opens.
+ */
+function MetaFeedback() {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['dashboard', 'meta-feedback'],
+    queryFn: async () => (await api.get('/dashboard/meta-feedback')).data.data,
+    refetchInterval: 60_000,
+  });
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader title={t('platform.feedbackTitle')} subtitle={t('platform.feedbackHint')} />
+        <LoadingBlock rows={2} className="p-4" />
+      </Card>
+    );
+  }
+
+  const counts = data?.counts ?? { pending: 0, sent: 0, failed: 0, skipped: 0 };
+  const healthy = data?.configured && !data?.lastError;
+
+  return (
+    <Card>
+      <CardHeader
+        title={t('platform.feedbackTitle')}
+        subtitle={t('platform.feedbackHint')}
+        action={
+          <Badge
+            className={
+              !data?.configured
+                ? 'bg-slate-100 text-slate-600 ring-slate-200'
+                : healthy
+                  ? 'bg-emerald-100 text-emerald-700 ring-emerald-200'
+                  : 'bg-rose-100 text-rose-700 ring-rose-200'
+            }
+            dot={!data?.configured ? 'bg-slate-400' : healthy ? 'bg-emerald-500' : 'bg-rose-500'}
+          >
+            {!data?.configured
+              ? t('platform.feedbackOff')
+              : healthy
+                ? t('platform.feedbackOn')
+                : t('platform.feedbackBroken')}
+          </Badge>
+        }
+      />
+
+      <div className="space-y-4 p-4">
+        {!data?.configured ? (
+          <EmptyState icon={Send} title={t('platform.feedbackOffTitle')} hint={t('platform.feedbackOffHint')} className="py-8" />
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { key: 'sent', value: counts.sent, tone: 'text-emerald-700' },
+                { key: 'pending', value: counts.pending, tone: 'text-slate-700' },
+                { key: 'failed', value: counts.failed, tone: 'text-rose-700' },
+                { key: 'skipped', value: counts.skipped, tone: 'text-slate-500' },
+              ].map((c) => (
+                <div key={c.key} className="rounded-2xl border border-slate-200 bg-white p-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    {t(`platform.feedback_${c.key}`)}
+                  </p>
+                  <p className={`mt-1 text-2xl font-black tabular-nums ${c.tone}`}>
+                    {formatNumber(c.value, locale)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {data.testMode && (
+              <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+                {t('platform.feedbackTestMode')}
+              </p>
+            )}
+
+            {data.lastSentAt && (
+              <p className="text-xs text-slate-500">
+                {t('platform.feedbackLastSent', {
+                  when: formatDateTime(data.lastSentAt, locale),
+                  stage: data.lastStageSent,
+                })}
+              </p>
+            )}
+
+            {/* The error verbatim. "Invalid OAuth access token" tells the
+                media buyer exactly which of the two things to go and fix. */}
+            {data.lastError && (
+              <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-800 ring-1 ring-rose-200">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {t('platform.feedbackLastError', { when: formatDateTime(data.lastError.at, locale) })}
+                  <span className="mt-0.5 block font-mono text-[11px]">{data.lastError.message}</span>
+                </span>
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function IntakeSplit({ rows, loading, range }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -214,6 +328,8 @@ export default function Platforms() {
       </div>
 
       <IntakeSplit rows={byIntake} loading={sources.isLoading} range={range} />
+
+      <MetaFeedback />
 
       {/* Per-network performance — the question the media buyer actually has. */}
       <Card>
