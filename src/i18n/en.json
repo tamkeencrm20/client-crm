@@ -483,7 +483,10 @@
     "feedback_skipped": "Skipped",
     "feedbackTestMode": "Test mode is on: events land in the Test Events tab and do not count towards campaigns",
     "feedbackLastSent": "Last sent {{when}} · {{stage}}",
-    "feedbackLastError": "Last attempt failed {{when}}"
+    "feedbackLastError": "Last attempt failed {{when}}",
+    "feedbackRoute": "Branch",
+    "feedbackUnmapped": "Unknown page",
+    "feedbackNoDataset": "not linked to a dataset"
   },
   "import": {
     "title": "Import leads from a file",
@@ -725,5 +728,9 @@
     "blockedHint": "{{count}} account(s) still hold leads. Hand those leads to someone else first — deleting now would leave them belonging to nobody, and nobody able to find them.",
     "done": "{{count}} account(s) deleted",
     "kept": "{{count}} account(s) kept, because they still hold leads"
+  },
+  "branch": {
+    "ajman": "Ajman branch",
+    "dubai": "Dubai branch"
   }
 }

@@ -122,6 +122,46 @@ function MetaFeedback() {
               </p>
             )}
 
+            {/* Per branch, once there is more than one account to confuse.
+                One branch's token expiring is invisible in a single total:
+                the other branch's traffic keeps the headline healthy while
+                half the spend goes unoptimised. */}
+            {(data.routes?.length ?? 0) > 1 && (
+              <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-xs text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2 text-start font-bold">{t('platform.feedbackRoute')}</th>
+                      <th className="px-3 py-2 text-end font-bold">{t('platform.feedback_sent')}</th>
+                      <th className="px-3 py-2 text-end font-bold">{t('platform.feedback_pending')}</th>
+                      <th className="px-3 py-2 text-end font-bold">{t('platform.feedback_failed')}</th>
+                      <th className="px-3 py-2 text-end font-bold">{t('platform.feedback_skipped')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.routes.map((r) => (
+                      <tr key={r.pageId ?? 'none'} className={r.datasetId ? '' : 'bg-amber-50/60'}>
+                        <td className="px-3 py-2">
+                          <span className="font-semibold text-slate-800">
+                            {r.branch ? t(`branch.${r.branch}`, r.branch) : t('platform.feedbackUnmapped')}
+                          </span>
+                          {!r.datasetId && (
+                            <span className="ms-2 text-xs text-amber-700">
+                              {t('platform.feedbackNoDataset')}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-end tabular-nums text-emerald-700">{formatNumber(r.sent, locale)}</td>
+                        <td className="px-3 py-2 text-end tabular-nums">{formatNumber(r.pending, locale)}</td>
+                        <td className="px-3 py-2 text-end tabular-nums text-rose-700">{formatNumber(r.failed, locale)}</td>
+                        <td className="px-3 py-2 text-end tabular-nums text-slate-500">{formatNumber(r.skipped, locale)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
             {data.lastSentAt && (
               <p className="text-xs text-slate-500">
                 {t('platform.feedbackLastSent', {

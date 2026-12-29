@@ -483,7 +483,10 @@
     "feedback_skipped": "متجاوَزة",
     "feedbackTestMode": "وضع الاختبار مفعَّل: الأحداث تظهر في تبويب Test Events ولا تُحتسب في الحملات",
     "feedbackLastSent": "آخر إرسال {{when}} · {{stage}}",
-    "feedbackLastError": "آخر محاولة فاشلة {{when}}"
+    "feedbackLastError": "آخر محاولة فاشلة {{when}}",
+    "feedbackRoute": "الفرع",
+    "feedbackUnmapped": "صفحة غير معروفة",
+    "feedbackNoDataset": "غير مربوطة بحساب"
   },
   "import": {
     "title": "استيراد عملاء من ملف",
@@ -725,5 +728,9 @@
     "blockedHint": "{{count}} حساب معاه عملاء موزّعين عليه. وزّع عملاءهم على حد تاني الأول — لو اتمسحوا دلوقتي العملاء دول هيبقوا بلا صاحب ومحدش هيلاقيهم.",
     "done": "اتمسح {{count}} حساب",
     "kept": "{{count}} حساب ماتمسحش لأن معاه عملاء"
+  },
+  "branch": {
+    "ajman": "فرع عجمان",
+    "dubai": "فرع دبي"
   }
 }
